@@ -299,10 +299,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
             Accueil
             <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-600 transition-all duration-300 group-hover:w-full" />
           </button>
-          <a href="#demo" className="text-xs font-bold text-gray-600 hover:text-emerald-700 transition-colors relative group py-1 uppercase tracking-wide">
-            Démo Vidéo
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-600 transition-all duration-300 group-hover:w-full" />
-          </a>
+          {platformSettings.demoVideoEnabled !== false && Boolean(platformSettings.demoVideoUrl?.trim()) && (
+            <a href="#demo" className="text-xs font-bold text-gray-600 hover:text-emerald-700 transition-colors relative group py-1 uppercase tracking-wide">
+              Démo Vidéo
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-600 transition-all duration-300 group-hover:w-full" />
+            </a>
+          )}
           <a href="#features" className="text-xs font-bold text-gray-600 hover:text-emerald-700 transition-colors relative group py-1 uppercase tracking-wide">
             Fonctionnalités
             <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-emerald-600 transition-all duration-300 group-hover:w-full" />
@@ -378,7 +380,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
                 <div className="space-y-1">
                   {[
                     { label: 'Accueil', href: '#hero', onClick: () => { scrollToTop(); setMobileMenuOpen(false); } },
-                    { label: 'Démo Vidéo', href: '#demo', onClick: () => setMobileMenuOpen(false) },
+                    ...(platformSettings.demoVideoEnabled !== false && Boolean(platformSettings.demoVideoUrl?.trim())
+                      ? [{ label: 'Démo Vidéo', href: '#demo', onClick: () => setMobileMenuOpen(false) }]
+                      : []),
                     { label: 'Fonctionnalités', href: '#features', onClick: () => setMobileMenuOpen(false) },
                     { label: 'Comment ça marche', href: '#how-it-works', onClick: () => setMobileMenuOpen(false) },
                     ...(platformSettings.pricingEnabled !== false ? [{ label: 'Tarifs & Abonnements', href: '#pricing', onClick: () => setMobileMenuOpen(false) }] : []),
@@ -494,7 +498,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
                 <Sparkles className="w-4 h-4 text-emerald-600" />
                 Accès Immédiat
               </motion.button>
-            ) : (
+            ) : platformSettings.demoVideoEnabled !== false && platformSettings.demoVideoUrl?.trim() ? (
               <motion.a
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
@@ -503,7 +507,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
               >
                 Voir la Démo
               </motion.a>
-            )}
+            ) : null}
           </motion.div>
 
           {/* Modes de Règlements Disponibles */}
@@ -622,13 +626,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
         </motion.div>
       </div>
 
-      {/* Section Vidéo de Présentation Officielle */}
-      <LandingVideoSection
-        videoUrl={platformSettings.demoVideoUrl}
-        videoTitle={platformSettings.demoVideoTitle}
-        videoPoster={platformSettings.demoVideoPoster}
-        onStartAuth={onStartAuth}
-      />
+      {/* Section Vidéo de Présentation Officielle (affichée uniquement si activée et lien renseigné) */}
+      {platformSettings.demoVideoEnabled !== false && Boolean(platformSettings.demoVideoUrl?.trim()) && (
+        <LandingVideoSection
+          videoUrl={platformSettings.demoVideoUrl}
+          videoTitle={platformSettings.demoVideoTitle}
+          videoPoster={platformSettings.demoVideoPoster}
+          onStartAuth={onStartAuth}
+        />
+      )}
 
       {/* Features Grid with Scroll Reveal */}
       <section id="features" className="py-24 bg-white border-y border-gray-100 relative">

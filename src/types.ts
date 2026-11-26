@@ -275,6 +275,7 @@ export interface PlatformSettings {
   supportNotice?: string;
 
   // Vidéo de présentation / Démonstration sur la Landing Page
+  demoVideoEnabled?: boolean;
   demoVideoUrl?: string;
   demoVideoTitle?: string;
   demoVideoPoster?: string;
@@ -307,6 +308,7 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   fedapayEnvironment: 'sandbox',
   paymentInstructions: "Effectuez votre transfert T-Money ou Flooz. Téléversez ensuite votre capture d'écran dans le chat support pour validation immédiate par l'administrateur.",
   supportNotice: "Notre équipe administrative est disponible du Lundi au Samedi de 8h à 18h pour toute assistance technique ou activation de compte.",
+  demoVideoEnabled: true,
   demoVideoUrl: 'https://ptmigsqqamaizizjkspo.supabase.co/storage/v1/object/public/school-assets/platform/videos/sukupass-demo.mp4',
   demoVideoTitle: 'Découvrez SukuPass en action — Les badges scolaires en quelques clics',
   demoVideoPoster: 'https://ptmigsqqamaizizjkspo.supabase.co/storage/v1/object/public/school-assets/platform/posters/sukupass-demo-poster.jpg',

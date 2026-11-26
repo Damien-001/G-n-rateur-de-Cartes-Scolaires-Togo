@@ -958,13 +958,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   };
 
   // Mise à jour immédiate des champs vidéo avec cache local instantané
-  const updateVideoSettingsField = (field: 'demoVideoUrl' | 'demoVideoTitle' | 'demoVideoPoster', val: string) => {
+  const updateVideoSettingsField = (field: 'demoVideoUrl' | 'demoVideoTitle' | 'demoVideoPoster' | 'demoVideoEnabled', val: any) => {
     setPlatformSettings(prev => {
       const updated = { ...prev, [field]: val };
       savePlatformSettings(updated);
       return updated;
     });
-    if (field === 'demoVideoUrl' && isSharedGooglePhotosUrl(val)) {
+    if (field === 'demoVideoUrl' && typeof val === 'string' && isSharedGooglePhotosUrl(val)) {
       handleResolveGooglePhotosUrl(val);
     }
   };
@@ -3624,7 +3624,31 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           </div>
 
                           <div className="flex items-center gap-2 self-start sm:self-auto">
-                            {isGooglePhotosUrl(platformSettings.demoVideoUrl) ? (
+                            {/* Bouton switch Activer / Désactiver la section sur la landing page */}
+                            <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition-colors">
+                              <span className="text-[10px] font-black uppercase text-slate-700">Afficher la section</span>
+                              <input
+                                type="checkbox"
+                                checked={platformSettings.demoVideoEnabled !== false}
+                                onChange={e => {
+                                  updateVideoSettingsField('demoVideoEnabled', e.target.checked);
+                                  setSettingsToast({
+                                    type: 'success',
+                                    message: e.target.checked
+                                      ? 'Section vidéo activée pour la landing page'
+                                      : 'Section vidéo masquée de la landing page'
+                                  });
+                                  setTimeout(() => setSettingsToast(null), 3000);
+                                }}
+                                className="w-3.5 h-3.5 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer"
+                              />
+                            </label>
+
+                            {platformSettings.demoVideoEnabled === false ? (
+                              <span className="text-[10px] font-bold text-amber-700 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-md">
+                                Masquée
+                              </span>
+                            ) : isGooglePhotosUrl(platformSettings.demoVideoUrl) ? (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-xs">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
                                 Google Photos Incompatible
@@ -3636,7 +3660,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </span>
                             ) : (
                               <span className="text-[10px] font-semibold text-slate-400 px-2.5 py-1 bg-slate-100 rounded-md">
-                                Non définie
+                                Pas de lien (masquée auto)
                               </span>
                             )}
 
