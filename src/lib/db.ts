@@ -3250,9 +3250,26 @@ export async function fetchPlatformSettings(): Promise<PlatformSettings> {
           supportEmail: data.supportEmail || data.support_email || DEFAULT_PLATFORM_SETTINGS.supportEmail,
           supportPhone: data.supportPhone || data.support_phone || DEFAULT_PLATFORM_SETTINGS.supportPhone,
           whatsappNumber: data.whatsappNumber || data.whatsapp_number || DEFAULT_PLATFORM_SETTINGS.whatsappNumber,
-          demoVideoUrl: data.demoVideoUrl || data.demo_video_url || localVideoUrl || DEFAULT_PLATFORM_SETTINGS.demoVideoUrl,
-          demoVideoTitle: data.demoVideoTitle || data.demo_video_title || localVideoTitle || DEFAULT_PLATFORM_SETTINGS.demoVideoTitle,
-          demoVideoPoster: data.demoVideoPoster || data.demo_video_poster || localVideoPoster || DEFAULT_PLATFORM_SETTINGS.demoVideoPoster,
+          demoVideoEnabled: data.demoVideoEnabled !== undefined
+            ? Boolean(data.demoVideoEnabled)
+            : data.demo_video_enabled !== undefined
+            ? Boolean(data.demo_video_enabled)
+            : DEFAULT_PLATFORM_SETTINGS.demoVideoEnabled,
+          demoVideoUrl: data.demoVideoUrl !== undefined
+            ? data.demoVideoUrl
+            : data.demo_video_url !== undefined
+            ? data.demo_video_url
+            : localVideoUrl,
+          demoVideoTitle: data.demoVideoTitle !== undefined
+            ? data.demoVideoTitle
+            : data.demo_video_title !== undefined
+            ? data.demo_video_title
+            : (localVideoTitle || DEFAULT_PLATFORM_SETTINGS.demoVideoTitle),
+          demoVideoPoster: data.demoVideoPoster !== undefined
+            ? data.demoVideoPoster
+            : data.demo_video_poster !== undefined
+            ? data.demo_video_poster
+            : localVideoPoster,
           pricingTitle: data.pricingTitle || data.pricing_title || localPricingTitle || DEFAULT_PLATFORM_SETTINGS.pricingTitle,
           pricingSubtitle: data.pricingSubtitle || data.pricing_subtitle || localPricingSubtitle || DEFAULT_PLATFORM_SETTINGS.pricingSubtitle,
           pricingPlans: sanitizePricingPlans(data.pricingPlans || data.pricing_plans || localPricingPlans),
