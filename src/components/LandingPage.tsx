@@ -17,7 +17,8 @@ import {
   FileDown,
   ArrowUp,
   Menu,
-  X
+  X,
+  MessageCircle
 } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { IDCard } from './IDCard';
