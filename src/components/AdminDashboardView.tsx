@@ -3492,30 +3492,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <p className="text-[10px] text-slate-400 font-medium">Titulaire officiel apparaissant sur le reçu</p>
                           </div>
                         </div>
-
-                        {/* Annual PRO Pricing */}
-                        <div className="pt-2 border-t border-slate-100">
-                          <label className="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">
-                            Tarif Annuel PRO de Référence (FCFA / An) <span className="text-emerald-600">*</span>
-                          </label>
-                          <div className="relative max-w-xs">
-                            <input
-                              type="number"
-                              min="0"
-                              step="500"
-                              required
-                              value={platformSettings.annualPriceCFA}
-                              onChange={e => setPlatformSettings(prev => ({ ...prev, annualPriceCFA: parseInt(e.target.value) || 0 }))}
-                              className="w-full pl-4 pr-16 py-2.5 rounded-xl border border-slate-200 outline-none text-sm font-black text-emerald-800 focus:border-emerald-500 bg-slate-50/50"
-                            />
-                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400">
-                              FCFA / an
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-slate-400 font-medium mt-1">
-                            Montant affiché dans l'espace école pour l'offre PRO illimitée.
-                          </p>
-                        </div>
                       </div>
                     </div>
 
