@@ -1004,6 +1004,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
         onClose={() => setLegalModal(prev => ({ ...prev, open: false }))}
       />
 
+      {/* Floating WhatsApp Support Button */}
+      {platformSettings.whatsappNumber && (
+        <motion.a
+          href={`https://wa.me/${platformSettings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent("Bonjour, j'ai besoin d'assistance concernant SukuPass.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          initial={{ opacity: 0, scale: 0.8, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-xl shadow-emerald-950/25 border border-white/25 transition-colors cursor-pointer group"
+          aria-label="Contacter le support sur WhatsApp"
+        >
+          <MessageCircle className="w-5 h-5 fill-white/15 shrink-0" />
+          <span className="text-xs font-extrabold tracking-tight hidden sm:inline">
+            Assistance WhatsApp
+          </span>
+        </motion.a>
+      )}
+
       {/* Floating Scroll To Top Button */}
       <AnimatePresence>
         {showScrollTop && (

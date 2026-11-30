@@ -3582,7 +3582,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-xs font-bold text-slate-900 focus:border-emerald-500 bg-slate-50/50"
                               />
                             </div>
-                            <p className="text-[10px] text-slate-400 font-medium">Utilisé pour ouvrir automatiquement la discussion WhatsApp</p>
+                            <p className="text-[10px] text-slate-400 font-medium">Utilisé pour le bouton flottant d'assistance sur la page d'accueil et les discussions WhatsApp</p>
                           </div>
 
                           {/* Office Location */}
