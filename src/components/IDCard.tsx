@@ -641,6 +641,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
     prevProps.schoolInfo.logoUrl === nextProps.schoolInfo.logoUrl &&
     prevProps.schoolInfo.signatureUrl === nextProps.schoolInfo.signatureUrl &&
     prevProps.schoolInfo.stampUrl === nextProps.schoolInfo.stampUrl &&
+    prevProps.schoolInfo.directorTitle === nextProps.schoolInfo.directorTitle &&
     JSON.stringify(prevProps.schoolInfo.cardColors) === JSON.stringify(nextProps.schoolInfo.cardColors) &&
     prevProps.showCuttingMarks === nextProps.showCuttingMarks
   );
