@@ -56,6 +56,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
   const [logoUrl, setLogoUrl] = useState(schoolInfo.logoUrl || '');
   const [signatureUrl, setSignatureUrl] = useState(schoolInfo.signatureUrl || '');
   const [stampUrl, setStampUrl] = useState(schoolInfo.stampUrl || '');
+  const [directorTitle, setDirectorTitle] = useState(schoolInfo.directorTitle || 'Le Proviseur');
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(DEFAULT_PLATFORM_SETTINGS);
@@ -176,6 +177,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
         logoUrl: logoUrl || undefined,
         signatureUrl: signatureUrl || undefined,
         stampUrl: stampUrl || undefined,
+        directorTitle: directorTitle.trim() || 'Le Proviseur',
         // Keep subscription fields
         subscriptionPlan: currentPlan,
         subscriptionExpiresAt: schoolInfo.subscriptionExpiresAt,
@@ -845,6 +847,36 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                         }}
                         className="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 cursor-pointer"
                       />
+                    </div>
+                  </div>
+
+                  {/* Titre du responsable (sur la carte) */}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">
+                      Titre du responsable (affiché sur la carte)
+                    </label>
+                    <input
+                      type="text"
+                      value={directorTitle}
+                      onChange={e => setDirectorTitle(e.target.value)}
+                      placeholder="Ex: Le Directeur, Le Proviseur, Le Censeur..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800 focus:border-emerald-500 outline-none bg-slate-50/50"
+                    />
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {['Le Directeur', 'La Directrice', 'Le Proviseur', 'Le Censeur', 'Le Responsable'].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setDirectorTitle(preset)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                            directorTitle === preset
+                              ? 'bg-emerald-700 text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      ))}
                     </div>
                   </div>
 

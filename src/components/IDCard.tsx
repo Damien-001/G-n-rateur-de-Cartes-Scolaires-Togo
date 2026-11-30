@@ -580,7 +580,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
 
           {/* Signature Proviseur */}
           <div style={{ width: '100%', textAlign: 'center' }}>
-            <div style={{ fontSize: 5, fontStyle: 'italic', color: '#94a3b8', fontWeight: '800', lineHeight: 1 }}>LE PROVISEUR</div>
+            <div style={{ fontSize: 5, fontStyle: 'italic', color: '#94a3b8', fontWeight: '800', lineHeight: 1 }}>{(schoolInfo.directorTitle || 'LE PROVISEUR').toUpperCase()}</div>
             <div style={{
               height: 18,
               width: '100%',

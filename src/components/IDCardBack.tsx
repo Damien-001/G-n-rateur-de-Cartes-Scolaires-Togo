@@ -215,7 +215,7 @@ export const IDCardBack: React.FC<IDCardBackProps> = React.memo(({ student, scho
                 textAlign: 'center',
                 fontWeight: 'bold'
               }}>
-                Le Proviseur
+                {schoolInfo.directorTitle || 'Le Proviseur'}
               </span>
             </div>
           )}

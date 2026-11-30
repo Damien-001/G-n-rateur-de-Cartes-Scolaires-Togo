@@ -27,6 +27,7 @@ export interface SchoolInfo {
   logoUrl?: string;
   signatureUrl?: string;
   stampUrl?: string;
+  directorTitle?: string;
   cardColors?: CardColors;
   schoolType?: string;
   location?: string;
