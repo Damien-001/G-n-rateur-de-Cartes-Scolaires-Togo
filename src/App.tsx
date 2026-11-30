@@ -1783,7 +1783,7 @@ export default function App({ session, onLogout }: AppProps) {
           {/* Mode 2: Printable A4 Sheets Layout (Scaled for phone, full for print) */}
           <div className={`${printViewStyle === 'cards' ? 'hidden print:block' : 'block'} w-full overflow-x-auto py-4 sm:py-8 print:py-0 px-1 sm:px-6 print:px-0`}>
             <div
-              className="w-fit min-w-full mx-auto flex flex-col items-center print:transform-none transition-transform duration-150"
+              className="w-fit min-w-full mx-auto flex flex-col items-center print:!transform-none transition-transform duration-150"
               style={previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' } : undefined}
             >
               <PrintLayout
