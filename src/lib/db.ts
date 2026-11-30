@@ -87,6 +87,7 @@ export function dbToSchoolInfo(row: DbSchoolInfo): SchoolInfo {
     logoUrl: row.logo_url,
     signatureUrl: row.signature_url,
     stampUrl: row.stamp_url,
+    directorTitle: (row.card_colors as any)?.directorTitle ?? 'Le Proviseur',
     cardColors: cardColors,
     schoolType: (row.card_colors as any)?.schoolType ?? 'Lycée',
     location: (row.card_colors as any)?.location ?? '',
@@ -584,6 +585,7 @@ export async function saveSchoolInfo(info: SchoolInfo, userId: string): Promise<
       stamp_url: mergedInfo.stampUrl || null,
       card_colors: {
         ...(mergedInfo.cardColors ?? DEFAULT_CARD_COLORS),
+        directorTitle: mergedInfo.directorTitle ?? 'Le Proviseur',
         schoolType: mergedInfo.schoolType,
         location: mergedInfo.location,
         phone: mergedInfo.phone,
