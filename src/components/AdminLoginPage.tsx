@@ -179,10 +179,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
       `}</style>
 
       {/* Full-screen wrapper */}
-      <div className="min-h-screen bg-[#e8edf3] flex items-center justify-center p-0 sm:p-4 lg:p-8 font-sans">
+      <div className="min-h-screen w-full bg-white font-sans">
         
         {/* Split-screen card */}
-        <div className="w-full max-w-[1220px] min-h-screen sm:min-h-[720px] bg-white sm:rounded-[28px] shadow-[0_24px_80px_rgba(15,23,42,0.09)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-200/80">
+        <div className="w-full min-h-screen bg-white overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
           {/* ── LEFT PANEL: Form ──────────────────────────────────────────────── */}
           <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 xl:p-14 bg-white relative">
