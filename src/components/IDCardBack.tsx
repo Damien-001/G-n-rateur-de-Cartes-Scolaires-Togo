@@ -24,7 +24,7 @@ export const IDCardBack: React.FC<IDCardBackProps> = React.memo(({ student, scho
         height: 205,
         position: 'relative',
         backgroundColor: '#ffffff',
-        borderRadius: 8,
+        borderRadius: 0,
         border: '1.25px solid #d1d5db',
         boxSizing: 'border-box',
         overflow: 'hidden',

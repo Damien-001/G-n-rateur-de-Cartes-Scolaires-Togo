@@ -71,7 +71,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
       display: 'flex',
       flexDirection: 'column',
       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.04)',
-      borderRadius: 10,
+      borderRadius: 0,
     }}>
 
       {/* Header */}
