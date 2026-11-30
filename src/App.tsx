@@ -133,6 +133,7 @@ export default function App({ session, onLogout }: AppProps) {
   const [printMode, setPrintMode] = useState<'recto' | 'recto-verso'>('recto');
   const [cardsPerPage, setCardsPerPage] = useState<8 | 10>(10);
   const [mobileFitScreen, setMobileFitScreen] = useState<boolean>(true);
+  const [previewZoom, setPreviewZoom] = useState<number>(100);
   const [printViewStyle, setPrintViewStyle] = useState<'cards' | 'sheet'>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return 'cards';
@@ -1573,6 +1574,36 @@ export default function App({ session, onLogout }: AppProps) {
                   </div>
                 )}
 
+                {/* Contrôle de Zoom (+/-) sur le plan de travail */}
+                <div className="flex items-center bg-slate-100/90 p-0.5 rounded-xl border border-slate-200/80 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoom(z => Math.max(50, z - 10))}
+                    disabled={previewZoom <= 50}
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-black text-slate-700 hover:bg-white disabled:opacity-40 cursor-pointer transition-all"
+                    title="Dézoomer"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoom(100)}
+                    className="px-2 h-7 flex items-center justify-center text-[11px] font-black text-slate-700 hover:text-emerald-700 cursor-pointer tabular-nums"
+                    title="Réinitialiser le zoom à 100%"
+                  >
+                    {previewZoom}%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewZoom(z => Math.min(150, z + 10))}
+                    disabled={previewZoom >= 150}
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-black text-slate-700 hover:bg-white disabled:opacity-40 cursor-pointer transition-all"
+                    title="Zoomer"
+                  >
+                    +
+                  </button>
+                </div>
+
                 {/* Bouton d'Ajustement à l'écran (zoom dynamique pour petit écran / portable) */}
                 {printViewStyle === 'sheet' && (
                   <button
@@ -1604,7 +1635,10 @@ export default function App({ session, onLogout }: AppProps) {
 
           {/* Mode 1: Full-Width Individual Cards Stream (Perfect for mobile preview) */}
           {printViewStyle === 'cards' && (
-            <div className="w-full max-w-md mx-auto px-3 sm:px-4 py-4 space-y-5 no-print">
+            <div
+              className="w-full max-w-md mx-auto px-3 sm:px-4 py-4 space-y-5 no-print transition-transform duration-150"
+              style={previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' } : undefined}
+            >
               <div className="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3 flex items-center justify-between text-xs text-emerald-950 shadow-2xs">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
@@ -1748,7 +1782,10 @@ export default function App({ session, onLogout }: AppProps) {
 
           {/* Mode 2: Printable A4 Sheets Layout (Scaled for phone, full for print) */}
           <div className={`${printViewStyle === 'cards' ? 'hidden print:block' : 'block'} w-full overflow-x-auto py-4 sm:py-8 print:py-0 px-1 sm:px-6 print:px-0`}>
-            <div className="w-fit min-w-full mx-auto flex flex-col items-center">
+            <div
+              className="w-fit min-w-full mx-auto flex flex-col items-center print:transform-none transition-transform duration-150"
+              style={previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' } : undefined}
+            >
               <PrintLayout
                 students={studentsToPrint}
                 schoolInfo={schoolInfo}
