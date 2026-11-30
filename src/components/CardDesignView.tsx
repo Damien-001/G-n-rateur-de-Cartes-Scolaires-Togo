@@ -373,6 +373,41 @@ export const CardDesignView: React.FC<CardDesignViewProps> = ({
                   className="w-full accent-emerald-600 h-2 bg-gray-150 rounded-lg cursor-pointer"
                 />
               </div>
+
+              {/* Header Pattern selector */}
+              <div className="pt-3 border-t border-slate-100">
+                <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Motif décoratif du Header (coin droit)</label>
+                <select
+                  value={cardColors.headerPattern || 'none'}
+                  onChange={(e) => setCardColors(prev => ({ ...prev, headerPattern: e.target.value as any }))}
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-bold bg-white outline-none cursor-pointer"
+                >
+                  <option value="none">Aucun motif</option>
+                  <option value="geometric">Géométrique (Facettes)</option>
+                  <option value="waves">Vagues douces</option>
+                  <option value="dots">Points en dégradé</option>
+                  <option value="rays">Rayons d'angle</option>
+                  <option value="circles">Cercles concentriques</option>
+                </select>
+              </div>
+
+              {/* Header Pattern Opacity slider */}
+              {(cardColors.headerPattern && cardColors.headerPattern !== 'none') && (
+                <div>
+                  <div className="flex justify-between items-center text-xs font-bold text-gray-500 uppercase mb-1">
+                    <span>Opacité du motif header</span>
+                    <span className="text-emerald-800">{cardColors.headerPatternOpacity ?? 18}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="50"
+                    value={cardColors.headerPatternOpacity ?? 18}
+                    onChange={(e) => setCardColors(prev => ({ ...prev, headerPatternOpacity: parseInt(e.target.value) }))}
+                    className="w-full accent-emerald-600 h-2 bg-gray-150 rounded-lg cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
           </div>
 

@@ -76,6 +76,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
 
       {/* Header */}
       <div style={{
+        position: 'relative',
+        overflow: 'hidden',
         backgroundColor: HEADER_BG,
         color: HEADER_TEXT,
         padding: '5px 10px',
@@ -87,7 +89,77 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
         boxSizing: 'border-box',
         zIndex: 2,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, overflow: 'hidden', flex: 1 }}>
+        {/* Motif décoratif dans le coin droit du header avec dégradé léger */}
+        {colors.headerPattern && colors.headerPattern !== 'none' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              width: '58%',
+              height: '100%',
+              pointerEvents: 'none',
+              zIndex: 0,
+              opacity: (colors.headerPatternOpacity ?? 18) / 100,
+              maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 100%)',
+              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 100%)',
+            }}
+          >
+            <svg width="100%" height="100%" viewBox="0 0 200 48" preserveAspectRatio="xMaxYMid slice" fill="none">
+              {colors.headerPattern === 'geometric' && (
+                <g stroke={HEADER_TEXT} strokeWidth="0.9">
+                  <polygon points="160,0 200,0 200,40" fill={HEADER_TEXT} fillOpacity="0.18" />
+                  <polygon points="120,48 175,0 200,48" />
+                  <polygon points="145,48 200,12 200,48" fill={HEADER_TEXT} fillOpacity="0.12" />
+                  <line x1="95" y1="0" x2="145" y2="48" />
+                  <line x1="115" y1="0" x2="165" y2="48" />
+                </g>
+              )}
+              {colors.headerPattern === 'waves' && (
+                <g stroke={HEADER_TEXT} strokeWidth="1">
+                  <path d="M40,40 Q90,10 140,35 T210,15" />
+                  <path d="M55,48 Q105,18 155,42 T215,24" />
+                  <path d="M75,48 Q125,26 175,46 T220,34" />
+                  <path d="M30,28 Q85,2 135,24 T205,6" opacity="0.6" />
+                </g>
+              )}
+              {colors.headerPattern === 'dots' && (
+                <g fill={HEADER_TEXT}>
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((col) =>
+                    [0, 1, 2, 3].map((row) => (
+                      <circle
+                        key={`${col}-${row}`}
+                        cx={105 + col * 13 + (row % 2) * 6}
+                        cy={7 + row * 11}
+                        r={1.6 + col * 0.15}
+                      />
+                    ))
+                  )}
+                </g>
+              )}
+              {colors.headerPattern === 'rays' && (
+                <g stroke={HEADER_TEXT} strokeWidth="1">
+                  <line x1="200" y1="0" x2="80" y2="48" />
+                  <line x1="200" y1="0" x2="110" y2="48" />
+                  <line x1="200" y1="0" x2="138" y2="48" />
+                  <line x1="200" y1="0" x2="162" y2="48" />
+                  <line x1="200" y1="0" x2="184" y2="48" />
+                  <line x1="200" y1="0" x2="60" y2="24" />
+                </g>
+              )}
+              {colors.headerPattern === 'circles' && (
+                <g stroke={HEADER_TEXT} strokeWidth="0.9">
+                  <circle cx="192" cy="8" r="14" />
+                  <circle cx="192" cy="8" r="24" />
+                  <circle cx="192" cy="8" r="35" />
+                  <circle cx="192" cy="8" r="47" opacity="0.7" />
+                  <circle cx="192" cy="8" r="60" opacity="0.45" />
+                </g>
+              )}
+            </svg>
+          </div>
+        )}
+        <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: 6, overflow: 'hidden', flex: 1 }}>
           {schoolInfo.logoUrl ? (
             <img
               src={schoolInfo.logoUrl}

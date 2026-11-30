@@ -20,6 +20,8 @@ export interface CardColors {
   matriculeText: string; // Matricule color
   bgTemplate?: 'guilloche' | 'flag' | 'geometric' | 'minimal';
   bgOpacity?: number;   // 0 to 100 (percentage)
+  headerPattern?: 'none' | 'geometric' | 'waves' | 'dots' | 'rays' | 'circles';
+  headerPatternOpacity?: number; // 0 to 100 (percentage)
 }
 
 export interface SchoolInfo {
