@@ -887,7 +887,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
           </div>
 
           {/* ── RIGHT COLUMN: Editorial Portrait + Frosted Glass Testimonial Card ── */}
-          <div className="lg:col-span-6 relative min-h-[460px] lg:min-h-full overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex flex-col justify-between p-6 sm:p-8 xl:p-10">
+          <div className="hidden lg:flex lg:col-span-6 relative min-h-full overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex-col justify-between p-6 sm:p-8 xl:p-10">
             {/* Background Editorial Photo */}
             <img
               src={currentTestimonial.image}
