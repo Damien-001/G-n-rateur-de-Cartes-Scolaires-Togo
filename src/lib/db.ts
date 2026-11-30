@@ -3340,3 +3340,61 @@ export async function savePlatformSettings(newSettings: PlatformSettings): Promi
     return true;
   }
 }
+
+// ── Synchronisation temps réel multi-appareils (Élèves & École) ──────────────────
+const activeSyncChannels = new Map<string, any>();
+
+export function broadcastSchoolSync(userId: string, event: 'students' | 'school'): void {
+  if (!userId || !isValidUuid(userId) || !isAppOnline()) return;
+  try {
+    const channelName = `sukupass_sync_${userId}`;
+    let channel = activeSyncChannels.get(channelName);
+    if (!channel) {
+      channel = supabase.channel(channelName, {
+        config: { broadcast: { self: false, ack: false } }
+      });
+      channel.subscribe();
+      activeSyncChannels.set(channelName, channel);
+    }
+    channel.send({
+      type: 'broadcast',
+      event: 'school_data_changed',
+      payload: { event, timestamp: Date.now() }
+    }).catch(() => {});
+  } catch { }
+}
+
+export function subscribeToSchoolSync(
+  userId: string,
+  onSync: (event: 'students' | 'school') => void
+): () => void {
+  if (!userId || !isValidUuid(userId)) return () => {};
+  const channelName = `sukupass_sync_${userId}`;
+  try {
+    let channel = activeSyncChannels.get(channelName);
+    if (!channel) {
+      channel = supabase.channel(channelName, {
+        config: { broadcast: { self: false, ack: false } }
+      });
+      activeSyncChannels.set(channelName, channel);
+    }
+
+    channel
+      .on('broadcast', { event: 'school_data_changed' }, (payload: any) => {
+        const data = payload?.payload || payload;
+        if (data?.event === 'students' || data?.event === 'school') {
+          onSync(data.event);
+        }
+      })
+      .subscribe();
+
+    return () => {
+      try {
+        supabase.removeChannel(channel);
+        activeSyncChannels.delete(channelName);
+      } catch { }
+    };
+  } catch {
+    return () => {};
+  }
+}
