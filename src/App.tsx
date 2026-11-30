@@ -974,11 +974,17 @@ export default function App({ session, onLogout }: AppProps) {
   }, [students]);
 
   const filteredStudents = React.useMemo(() =>
-    students.filter(s => {
-      const matchesSearch = `${s.firstName} ${s.lastName} ${s.matricule}`.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesClass = studentClassFilter === 'all' || s.className === studentClassFilter;
-      return matchesSearch && matchesClass;
-    }), [students, searchTerm, studentClassFilter]
+    students
+      .filter(s => {
+        const matchesSearch = `${s.firstName} ${s.lastName} ${s.matricule}`.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesClass = studentClassFilter === 'all' || s.className === studentClassFilter;
+        return matchesSearch && matchesClass;
+      })
+      .sort((a, b) => {
+        const lastCmp = (a.lastName || '').localeCompare(b.lastName || '', 'fr', { sensitivity: 'base' });
+        if (lastCmp !== 0) return lastCmp;
+        return (a.firstName || '').localeCompare(b.firstName || '', 'fr', { sensitivity: 'base' });
+      }), [students, searchTerm, studentClassFilter]
   );
 
   const handleSelectAll = useCallback(() => {
