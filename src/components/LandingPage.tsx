@@ -1015,7 +1015,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
           animate={{ opacity: 1, scale: 1, y: 0 }}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
-          className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-xl shadow-emerald-950/25 border border-white/25 transition-colors cursor-pointer group"
+          className="fixed bottom-6 left-6 lg:left-auto lg:right-6 z-50 flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-4 py-3 rounded-full shadow-xl shadow-emerald-950/25 border border-white/25 transition-colors cursor-pointer group"
           aria-label="Contacter le support sur WhatsApp"
         >
           <MessageCircle className="w-5 h-5 fill-white/15 shrink-0" />
@@ -1035,7 +1035,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-xl shadow-emerald-950/20 z-50 cursor-pointer border border-emerald-400/30"
+            className="fixed bottom-6 lg:bottom-20 right-6 w-12 h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center shadow-xl shadow-emerald-950/20 z-50 cursor-pointer border border-emerald-400/30"
             aria-label="Retour en haut"
           >
             <ArrowUp className="w-5 h-5" />
