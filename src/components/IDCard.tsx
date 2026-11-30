@@ -468,11 +468,11 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                 {/* Nom */}
                 <div style={labelStyle}>Nom</div>
                 <div style={{
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: '900',
                   color: '#0f172a',
                   textTransform: 'uppercase',
-                  lineHeight: 1.1,
+                  lineHeight: 1.15,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -481,12 +481,12 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                 </div>
 
                 {/* Prénoms */}
-                <div style={{ ...labelStyle, marginTop: 2 }}>Prénoms</div>
+                <div style={{ ...labelStyle, marginTop: 3.5 }}>Prénoms</div>
                 <div style={{
-                  fontSize: 9.5,
+                  fontSize: 10.5,
                   fontWeight: '800',
                   color: '#1e293b',
-                  lineHeight: 1.1,
+                  lineHeight: 1.15,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -495,17 +495,17 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                 </div>
 
                 {/* Sexe */}
-                <div style={{ ...labelStyle, marginTop: 2 }}>Sexe</div>
+                <div style={{ ...labelStyle, marginTop: 3.5 }}>Sexe</div>
                 <div style={{
                   ...valueStyle,
-                  fontSize: 8,
+                  fontSize: 9,
                 }}>
                   {student.gender ? (student.gender.toUpperCase().startsWith('F') ? 'Féminin' : 'Masculin') : 'Masculin'}
                 </div>
 
                 {/* Né(e) le */}
-                <div style={{ ...labelStyle, marginTop: 2 }}>Né(e) le</div>
-                <div style={valueStyle}>{formatDate(student.birthDate)}</div>
+                <div style={{ ...labelStyle, marginTop: 3.5 }}>Né(e) le</div>
+                <div style={{ ...valueStyle, fontSize: 9 }}>{formatDate(student.birthDate)}</div>
               </div>
 
               {/* Right Column: Lieu, Classe, Centre d'examen */}
@@ -514,7 +514,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                 <div style={labelStyle}>À (Lieu)</div>
                 <div style={{
                   ...valueStyle,
-                  fontSize: 8,
+                  fontSize: 9,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -523,14 +523,14 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                 </div>
 
                 {/* Classe */}
-                <div style={{ ...labelStyle, marginTop: 2.5 }}>Classe</div>
-                <div style={valueStyle}>{student.className}</div>
+                <div style={{ ...labelStyle, marginTop: 4 }}>Classe</div>
+                <div style={{ ...valueStyle, fontSize: 9 }}>{student.className}</div>
 
                 {/* Centre d'examen */}
-                <div style={{ ...labelStyle, marginTop: 2.5 }}>Centre d'examen</div>
+                <div style={{ ...labelStyle, marginTop: 4 }}>Centre d'examen</div>
                 <div style={{
                   ...valueStyle,
-                  fontSize: 7.5,
+                  fontSize: 8.5,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
