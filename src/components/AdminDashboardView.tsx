@@ -1324,7 +1324,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 { id: 'overview', label: 'Supervision Globale', icon: TrendingUp },
                 { id: 'schools', label: 'Écoles Partenaires', icon: Building2 },
                 { id: 'payments', label: 'Chat & Preuves Paiement', icon: MessageSquare, badge: (unreadSchoolMessagesCount > 0 ? unreadSchoolMessagesCount : pendingReceiptsCount) },
-                { id: 'licenses', label: 'Clés de Licence PRO', icon: Key },
                 { id: 'pricing', label: 'Tarifs Vitrine', icon: Tag },
                 { id: 'analytics', label: 'Statistiques Visiteurs', icon: BarChart3 },
                 { id: 'settings', label: 'Paramètres & Contacts', icon: Settings },
@@ -4392,7 +4391,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           { id: 'schools', label: 'Écoles', icon: Building2 },
           { id: 'payments', label: 'Paiements', icon: MessageSquare, badge: (unreadSchoolMessagesCount > 0 ? unreadSchoolMessagesCount : pendingReceiptsCount) },
           { id: 'pricing', label: 'Tarifs', icon: Tag },
-          { id: 'licenses', label: 'Licences', icon: Key },
           { id: 'analytics', label: 'Audience', icon: BarChart3 },
           { id: 'settings', label: 'Réglages', icon: Settings },
         ].map(item => {
