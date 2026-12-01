@@ -552,7 +552,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                   {/* Liste des forfaits disponibles pour paiement en ligne */}
                   {(() => {
                     const plansWithPayment = (platformSettings.pricingPlans || []).filter(
-                      p => p.enabled !== false && p.paymentUrl && p.paymentUrl.trim() !== ''
+                      p => p.enabled !== false && p.paymentUrl && p.paymentUrl.trim() !== '' && !p.paymentUrl.includes('saspay.me')
                     );
 
                     if (plansWithPayment.length > 0) {
