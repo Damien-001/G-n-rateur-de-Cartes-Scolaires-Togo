@@ -85,11 +85,13 @@ export default async function handler(req, res) {
       });
     }
 
+    const session = data?.data || data;
+
     return res.status(200).json({
       ok: true,
-      session_id: data.id,
-      checkout_url: data.checkout_url,
-      status: data.status
+      session_id: session.id,
+      checkout_url: session.checkout_url,
+      status: session.status
     });
   } catch (err) {
     console.error('❌ Erreur SasPay checkout:', err);
