@@ -305,7 +305,7 @@ export const SchoolChatDrawer: React.FC<SchoolChatDrawerProps> = ({
               </div>
               <div>
                 <h3 className="font-black text-sm leading-tight flex items-center gap-1.5">
-                  Support & Validation
+                  Support & Assistance
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
                 </h3>
                 <p className="text-[11px] text-emerald-100 font-medium">
