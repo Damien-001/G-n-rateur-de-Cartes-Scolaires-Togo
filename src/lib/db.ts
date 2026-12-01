@@ -3018,6 +3018,19 @@ export async function sendChatMessage(
   };
 
   // 1. Sauvegarde locale immédiate (0ms) avec déduplication
+  // 1b. Envoi vers Cloudflare D1 pour synchronisation Admin <-> École
+  cfFetch('/api/chat-messages', {
+    method: 'POST',
+    body: JSON.stringify({
+      id: finalMsg.id,
+      schoolId: finalMsg.schoolId,
+      schoolName: finalMsg.schoolName,
+      sender: finalMsg.senderRole,
+      text: finalMsg.message,
+      attachmentUrl: finalMsg.attachmentUrl || '',
+      createdAt: finalMsg.createdAt
+    })
+  }).catch(() => {});
   appendMessageToLocalCache(finalMsg);
 
   // 2. Émission live instantanée (0ms) localement + Broadcast WebSocket (<50ms) vers l'autre partie

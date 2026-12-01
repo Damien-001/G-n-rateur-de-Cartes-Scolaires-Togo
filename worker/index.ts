@@ -547,6 +547,58 @@ export default {
         }
       }
 
+      // ─── 7b. CHAT MESSAGES (Support) ──────────────────────────────
+      if (url.pathname === '/api/chat-messages') {
+        await env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS chat_messages (
+            id TEXT PRIMARY KEY,
+            school_id TEXT NOT NULL,
+            school_name TEXT DEFAULT '',
+            sender TEXT NOT NULL,
+            text TEXT DEFAULT '',
+            attachment_url TEXT DEFAULT '',
+            is_read INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL
+          )`
+        ).run();
+
+        if (req.method === 'GET') {
+          const schoolId = url.searchParams.get('schoolId');
+          const res = schoolId
+            ? await env.DB.prepare(
+                'SELECT * FROM chat_messages WHERE school_id = ? ORDER BY created_at ASC'
+              )
+                .bind(schoolId)
+                .all()
+            : await env.DB.prepare(
+                'SELECT * FROM chat_messages ORDER BY created_at ASC'
+              ).all();
+          return json({ data: res.results || [] });
+        }
+
+        if (req.method === 'POST') {
+          const body: any = await req.json();
+          const id = body.id || crypto.randomUUID();
+          const createdAt = body.createdAt || body.created_at || new Date().toISOString();
+          await env.DB.prepare(
+            `INSERT INTO chat_messages (id, school_id, school_name, sender, text, attachment_url, is_read, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(
+              id,
+              body.schoolId || body.school_id || '',
+              body.schoolName || body.school_name || '',
+              body.sender || 'school',
+              body.text || '',
+              body.attachmentUrl || body.attachment_url || '',
+              body.isRead ? 1 : 0,
+              createdAt
+            )
+            .run();
+          return json({ success: true, id, created_at: createdAt });
+        }
+      }
+
       // ─── 8. PAYMENT WEBHOOK (SasPay) ──────────────────────────────
       if (url.pathname === '/api/payment-webhook' && req.method === 'POST') {
         const rawBody = await req.text();
