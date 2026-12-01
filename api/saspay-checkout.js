@@ -1,0 +1,96 @@
+// Endpoint serveur pour créer une session de checkout SasPay
+// Documentation : https://docs.saspay.me/api-reference/payments/checkout-create
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ ok: false, error: 'Méthode non autorisée. Utilisez POST.' });
+  }
+
+  const apiKey = process.env.SASPAY_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({
+      ok: false,
+      error: 'SASPAY_API_KEY manquant dans les variables d’environnement serveur.'
+    });
+  }
+
+  const baseUrl = (process.env.SASPAY_API_BASE_URL || 'https://api.saspay.me/api/v1').replace(/\/+$/, '');
+
+  try {
+    const {
+      amount,
+      currency = 'XOF',
+      description = 'Abonnement PRO SukuPass Togo',
+      country = 'TG',
+      customer_email,
+      customer_name,
+      customer_phone = '',
+      return_url,
+      school_id,
+      plan_id,
+      duration_days = 365
+    } = req.body || {};
+
+    if (!amount || !customer_email || !customer_name) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Champs requis manquants : amount, customer_email, customer_name.'
+      });
+    }
+
+    const numericAmount = Number(String(amount).replace(/[^\d.]/g, ''));
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({ ok: false, error: 'Montant invalide.' });
+    }
+
+    const payload = {
+      amount: numericAmount.toFixed(2),
+      currency,
+      description,
+      country,
+      customer_email,
+      customer_name,
+      customer_phone,
+      metadata: {
+        school_id: school_id || '',
+        plan_id: plan_id || '',
+        duration_days: Number(duration_days) || 365,
+        email: customer_email
+      }
+    };
+
+    if (return_url) {
+      payload.return_url = return_url;
+    }
+
+    const saspayRes = await fetch(`${baseUrl}/checkout-sessions/`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await saspayRes.json().catch(() => ({}));
+
+    if (!saspayRes.ok) {
+      return res.status(saspayRes.status).json({
+        ok: false,
+        error: data?.message || data?.detail || 'Erreur lors de la création de la session SasPay.',
+        code: data?.code
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      session_id: data.id,
+      checkout_url: data.checkout_url,
+      status: data.status
+    });
+  } catch (err) {
+    console.error('❌ Erreur SasPay checkout:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'Erreur serveur SasPay.' });
+  }
+}

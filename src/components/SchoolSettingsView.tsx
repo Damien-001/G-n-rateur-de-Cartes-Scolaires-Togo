@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { 
   Building2, 
+  ExternalLink,
   Smartphone, 
   MapPin, 
   CreditCard, 
@@ -129,6 +130,41 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
   const [licenseInputCode, setLicenseInputCode] = useState('');
   const [isRedeemingLicense, setIsRedeemingLicense] = useState(false);
   const [licenseFeedback, setLicenseFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [saspayLoadingPlanId, setSaspayLoadingPlanId] = useState<string | null>(null);
+  const [saspayError, setSaspayError] = useState<string | null>(null);
+
+  const handleSasPayCheckout = async (plan: { id: string; name: string; price: string; durationDays?: number }) => {
+    setSaspayError(null);
+    setSaspayLoadingPlanId(plan.id);
+    try {
+      const numericPrice = String(plan.price || '').replace(/[^\d.]/g, '') || String(platformSettings.annualPriceCFA || 15000);
+      const res = await fetch('/api/saspay-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: numericPrice,
+          currency: 'XOF',
+          description: `${plan.name} - ${schoolInfo.name || 'Établissement'}`,
+          country: 'TG',
+          customer_email: schoolInfo.managerEmail || 'contact@sukupass.tg',
+          customer_name: schoolInfo.name || 'Établissement SukuPass',
+          return_url: window.location.href,
+          school_id: schoolInfo.userId || '',
+          plan_id: plan.id,
+          duration_days: plan.durationDays || 365
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.checkout_url) {
+        throw new Error(data.error || 'Impossible de créer la session de paiement SasPay.');
+      }
+      window.location.href = data.checkout_url;
+    } catch (err: any) {
+      setSaspayError(err.message || 'Erreur lors de la redirection vers SasPay.');
+    } finally {
+      setSaspayLoadingPlanId(null);
+    }
+  };
 
   const handleRedeemLicense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -562,7 +598,53 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                       );
                     }
 
-                    // Si aucun lien configurÃ© par l'admin pour le moment
+                    // Si aucun lien externe configuré par l'admin, proposer le paiement direct via SasPay
+                    const enabledPlans = (platformSettings.pricingPlans || []).filter(p => p.enabled !== false);
+                    if (enabledPlans.length > 0) {
+                      return (
+                        <div className="space-y-2.5 pt-1">
+                          {saspayError && (
+                            <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+                              {saspayError}
+                            </div>
+                          )}
+                          {enabledPlans.map((plan) => (
+                            <button
+                              key={plan.id}
+                              type="button"
+                              onClick={() => handleSasPayCheckout(plan)}
+                              disabled={saspayLoadingPlanId === plan.id}
+                              className="w-full p-3 bg-white hover:bg-emerald-50 text-slate-900 rounded-xl border border-emerald-200 hover:border-emerald-500 flex items-center justify-between gap-3 shadow-xs transition-all cursor-pointer group text-left disabled:opacity-60"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0 group-hover:scale-105 transition-transform">
+                                  {saspayLoadingPlanId === plan.id ? <Loader2 className="w-4 h-4 animate-spin" /> : '⚡'}
+                                </div>
+                                <div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-black text-slate-900">{plan.name}</span>
+                                    {plan.badge && (
+                                      <span className="text-[9px] font-bold px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded">
+                                        {plan.badge}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 font-medium">Payer par Mobile Money / Carte via SasPay</p>
+                                </div>
+                              </div>
+                              <div className="text-right flex items-center gap-2 shrink-0">
+                                <div>
+                                  <span className="text-xs font-black text-emerald-700 block">{plan.price}</span>
+                                  {plan.period && <span className="text-[9px] text-slate-400 font-bold">{plan.period}</span>}
+                                </div>
+                                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600" />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    }
+
                     return (
                       <div className="p-3 bg-white/80 rounded-xl border border-emerald-200/80 text-xs text-slate-600 flex items-center justify-between">
                         <span>Paiement en ligne en cours de configuration par l'administration.</span>

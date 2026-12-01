@@ -1,9 +1,26 @@
 // Webhook Universel de Paiement pour SukuPass Togo
-// Compatible : PayGate Global, FedaPay, CinetPay, Wave, Stripe, etc.
+// Compatible : SasPay, PayGate Global, FedaPay, CinetPay, Wave, Stripe, etc.
+import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const SASPAY_TOLERANCE_SECONDS = 300;
+
+function verifySasPaySignature(rawBody, signatureHeader, timestampHeader, secret) {
+  if (!signatureHeader || !timestampHeader || !secret) return false;
+  const now = Math.floor(Date.now() / 1000);
+  if (Math.abs(now - Number(timestampHeader)) > SASPAY_TOLERANCE_SECONDS) return false;
+
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(`${timestampHeader}.${rawBody}`)
+    .digest('hex');
+
+  const a = Buffer.from(String(signatureHeader));
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export default async function handler(req, res) {
   // Accepter uniquement les requêtes POST
@@ -29,20 +46,33 @@ export default async function handler(req, res) {
       .eq('id', 'global_config')
       .maybeSingle();
 
-    const expectedSecret = config?.payment_webhook_secret;
+    const expectedSecret = process.env.SASPAY_WEBHOOK_SECRET || config?.payment_webhook_secret;
 
-    // Si une clé secrète est configurée dans l'admin, on vérifie l'en-tête ou le query param
+    // Si une clé secrète est configurée, vérifier la signature SasPay (HMAC-SHA256) ou le token générique
     if (expectedSecret && expectedSecret.trim() !== '') {
-      const receivedToken = 
-        headers['x-webhook-secret'] || 
-        headers['x-fedapay-signature'] || 
-        headers['authorization'] || 
-        req.query?.secret ||
-        payload.secret;
+      const saspaySig = headers['x-webhook-signature'];
+      const saspayTs = headers['x-webhook-timestamp'];
 
-      if (!receivedToken || !receivedToken.includes(expectedSecret.trim())) {
-        console.warn('⚠️ Webhook reçu avec un token secret invalide ou absent.');
-        return res.status(401).json({ ok: false, error: 'Signature ou secret webhook invalide' });
+      if (saspaySig && saspayTs) {
+        const rawBody = typeof req.rawBody === 'string'
+          ? req.rawBody
+          : (Buffer.isBuffer(req.rawBody) ? req.rawBody.toString('utf8') : JSON.stringify(payload));
+        if (!verifySasPaySignature(rawBody, saspaySig, saspayTs, expectedSecret.trim())) {
+          console.warn('⚠️ Webhook SasPay reçu avec une signature ou un horodatage invalide.');
+          return res.status(401).json({ ok: false, error: 'Signature webhook SasPay invalide' });
+        }
+      } else {
+        const receivedToken =
+          headers['x-webhook-secret'] ||
+          headers['x-fedapay-signature'] ||
+          headers['authorization'] ||
+          req.query?.secret ||
+          payload.secret;
+
+        if (!receivedToken || !receivedToken.includes(expectedSecret.trim())) {
+          console.warn('⚠️ Webhook reçu avec un token secret invalide ou absent.');
+          return res.status(401).json({ ok: false, error: 'Signature ou secret webhook invalide' });
+        }
       }
     }
 

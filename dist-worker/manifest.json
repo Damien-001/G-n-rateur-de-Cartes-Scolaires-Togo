@@ -1,0 +1,32 @@
+{
+  "short_name": "SukuPass",
+  "name": "SukuPass Togo — Les badges scolaires en quelques clics",
+  "description": "Application de génération et d'impression de cartes scolaires officielles avec QR code pour les établissements du Togo et de l'espace UEMOA.",
+  "lang": "fr-TG",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf9f6",
+  "theme_color": "#047857",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    }
+  ]
+}
