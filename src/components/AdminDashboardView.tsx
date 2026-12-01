@@ -2049,13 +2049,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   ) : school.subscriptionPlan === 'suspended' ? (
                                     <>
                                       <button
-                                        onClick={() => handleOpenDirectActivation(school.userId, school.name, school.subscriptionPlan, school.phone)}
-                                        className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-lg text-[10px] transition-all cursor-pointer shadow-sm inline-flex items-center gap-1"
-                                      >
-                                        <Zap className="w-3 h-3 text-amber-300" />
-                                        Réactiver en PRO
-                                      </button>
-                                      <button
                                         onClick={() => handleResetToFree(school.userId, school.name)}
                                         className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-[10px] transition-colors cursor-pointer"
                                       >
@@ -2064,14 +2057,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                     </>
                                   ) : (
                                     <>
-                                      <button
-                                        onClick={() => handleOpenDirectActivation(school.userId, school.name, school.subscriptionPlan, school.phone)}
-                                        className="px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-lg text-[10px] transition-all cursor-pointer shadow-sm inline-flex items-center gap-1.5"
-                                        title="Valider le paiement et activer en PRO directement"
-                                      >
-                                        <Zap className="w-3 h-3 text-amber-300" />
-                                        <span>Valider Paiement & Activer PRO</span>
-                                      </button>
                                       {getSchoolTrialInfo(school).isTrialExpired && (
                                         <button
                                           onClick={() => handleResetToFree(school.userId, school.name)}
@@ -2302,7 +2287,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 type="text"
                                 value={adminReplyText}
                                 onChange={e => setAdminReplyText(e.target.value)}
-                                placeholder="Répondre à cet établissement (ex: Paiement reçu, nous activons votre compte...)"
+                                placeholder="Répondre à cet établissement..."
                                 className="flex-1 px-4 py-2.5 bg-gray-50 border border-slate-200/80 rounded-xl text-xs font-semibold outline-none focus:bg-white focus:border-emerald-500 transition-all text-gray-800 placeholder-gray-400"
                               />
                               <button
