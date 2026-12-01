@@ -598,8 +598,12 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                       );
                     }
 
-                    // Si aucun lien externe configuré par l'admin, proposer le paiement direct via SasPay
-                    const enabledPlans = (platformSettings.pricingPlans || []).filter(p => p.enabled !== false);
+                    // Si aucun lien externe configuré par l'admin, proposer le paiement direct via SasPay pour les forfaits payants
+                    const enabledPlans = (platformSettings.pricingPlans || []).filter(p => {
+                      if (p.enabled === false) return false;
+                      const numeric = Number(String(p.price || '').replace(/[^\d.]/g, ''));
+                      return Number.isFinite(numeric) && numeric > 0;
+                    });
                     if (enabledPlans.length > 0) {
                       return (
                         <div className="space-y-2.5 pt-1">

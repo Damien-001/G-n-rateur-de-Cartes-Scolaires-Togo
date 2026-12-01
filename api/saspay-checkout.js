@@ -76,9 +76,11 @@ export default async function handler(req, res) {
     const data = await saspayRes.json().catch(() => ({}));
 
     if (!saspayRes.ok) {
+      console.error('❌ SasPay API error:', saspayRes.status, data);
       return res.status(saspayRes.status).json({
         ok: false,
-        error: data?.message || data?.detail || 'Erreur lors de la création de la session SasPay.',
+        error: data?.message || data?.detail || data?.error || `Erreur SasPay (${saspayRes.status})`,
+        details: data,
         code: data?.code
       });
     }
