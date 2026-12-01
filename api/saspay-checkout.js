@@ -28,6 +28,7 @@ export default async function handler(req, res) {
       customer_phone = '',
       return_url,
       school_id,
+      school_name,
       plan_id,
       duration_days = 365
     } = req.body || {};
@@ -54,6 +55,7 @@ export default async function handler(req, res) {
       customer_phone,
       metadata: {
         school_id: school_id || '',
+        school_name: school_name || customer_name || '',
         plan_id: plan_id || '',
         duration_days: Number(duration_days) || 365,
         email: customer_email

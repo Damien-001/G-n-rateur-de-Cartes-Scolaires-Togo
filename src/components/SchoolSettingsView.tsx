@@ -150,6 +150,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
           customer_name: schoolInfo.name || 'Établissement SukuPass',
           return_url: window.location.href,
           school_id: schoolInfo.userId || '',
+          school_name: schoolInfo.name || '',
           plan_id: plan.id,
           duration_days: plan.durationDays || 365
         })

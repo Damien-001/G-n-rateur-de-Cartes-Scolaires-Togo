@@ -547,6 +547,149 @@ export default {
         }
       }
 
+      // ─── 8. PAYMENT WEBHOOK (SasPay) ──────────────────────────────
+      if (url.pathname === '/api/payment-webhook' && req.method === 'POST') {
+        const rawBody = await req.text();
+        let payload: any = {};
+        try {
+          payload = rawBody ? JSON.parse(rawBody) : {};
+        } catch {
+          return badRequest('Payload JSON invalide.');
+        }
+
+        const webhookSecret = (env as any).SASPAY_WEBHOOK_SECRET;
+        if (webhookSecret && String(webhookSecret).trim() !== '') {
+          const sig = req.headers.get('x-webhook-signature') || '';
+          const ts = req.headers.get('x-webhook-timestamp') || '';
+          if (sig && ts) {
+            const now = Math.floor(Date.now() / 1000);
+            if (Math.abs(now - Number(ts)) > 300) {
+              return json({ ok: false, error: 'Horodatage webhook expiré' }, 401);
+            }
+            const key = await crypto.subtle.importKey(
+              'raw',
+              new TextEncoder().encode(String(webhookSecret).trim()),
+              { name: 'HMAC', hash: 'SHA-256' },
+              false,
+              ['sign']
+            );
+            const mac = await crypto.subtle.sign(
+              'HMAC',
+              key,
+              new TextEncoder().encode(`${ts}.${rawBody}`)
+            );
+            const expectedHex = Array.from(new Uint8Array(mac))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('');
+            if (expectedHex !== sig.toLowerCase()) {
+              return json({ ok: false, error: 'Signature webhook SasPay invalide' }, 401);
+            }
+          }
+        }
+
+        const statusStr = String(
+          payload.status || payload.data?.status || payload.event || ''
+        ).toLowerCase();
+        const isSuccess =
+          payload.event === 'transaction.success' ||
+          statusStr.includes('success') ||
+          statusStr.includes('approved') ||
+          statusStr.includes('accepted') ||
+          statusStr.includes('completed');
+
+        if (!isSuccess) {
+          return json({ ok: true, message: 'Notification reçue (statut non final)' });
+        }
+
+        const metadata = payload.data?.metadata || payload.metadata || {};
+        let targetUserId =
+          url.searchParams.get('school_id') ||
+          metadata.school_id ||
+          metadata.schoolId ||
+          payload.school_id ||
+          '';
+
+        const customerEmail =
+          metadata.email ||
+          payload.data?.customer_email ||
+          payload.customer?.email ||
+          payload.email ||
+          '';
+
+        if (!targetUserId && customerEmail) {
+          const userRow: any = await env.DB.prepare(
+            'SELECT id FROM users WHERE lower(email) = lower(?) LIMIT 1'
+          )
+            .bind(String(customerEmail).trim())
+            .first();
+          if (userRow?.id) targetUserId = userRow.id;
+        }
+
+        const schoolName =
+          metadata.school_name ||
+          payload.data?.customer_name ||
+          payload.customer?.name ||
+          '';
+
+        if (!targetUserId && schoolName) {
+          const schoolByName: any = await env.DB.prepare(
+            'SELECT user_id FROM school_info WHERE lower(name) = lower(?) LIMIT 1'
+          )
+            .bind(String(schoolName).trim())
+            .first();
+          if (schoolByName?.user_id) targetUserId = schoolByName.user_id;
+        }
+
+        if (!targetUserId) {
+          return json(
+            { ok: false, error: 'school_id ou email introuvable dans le webhook' },
+            400
+          );
+        }
+
+        const durationDays = Math.max(
+          1,
+          parseInt(String(metadata.duration_days || url.searchParams.get('duration_days') || 365), 10) || 365
+        );
+        const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+        const schoolRow: any = await env.DB.prepare(
+          'SELECT card_colors FROM school_info WHERE user_id = ?'
+        )
+          .bind(targetUserId)
+          .first();
+
+        let existingColors: any = {};
+        try {
+          existingColors =
+            typeof schoolRow?.card_colors === 'string'
+              ? JSON.parse(schoolRow.card_colors)
+              : schoolRow?.card_colors || {};
+        } catch {
+          existingColors = {};
+        }
+
+        const updatedColors = JSON.stringify({
+          ...existingColors,
+          subscriptionPlan: 'pro',
+          subscriptionExpiresAt: expiresAt,
+          isSuspended: false,
+        });
+
+        await env.DB.prepare(
+          `UPDATE school_info SET card_colors = ?, updated_at = datetime('now') WHERE user_id = ?`
+        )
+          .bind(updatedColors, targetUserId)
+          .run();
+
+        return json({
+          ok: true,
+          message: 'Compte PRO activé dans Cloudflare D1',
+          school_id: targetUserId,
+          expires_at: expiresAt,
+        });
+      }
+
       return json({ error: 'Endpoint introuvable' }, 404);
     } catch (err: any) {
       console.error('Erreur Worker:', err);
