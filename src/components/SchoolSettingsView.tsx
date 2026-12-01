@@ -50,7 +50,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'billing'>(mode);
   const [name, setName] = useState(schoolInfo.name || '');
-  const [schoolType, setSchoolType] = useState(schoolInfo.schoolType || 'LycÃ©e');
+  const [schoolType, setSchoolType] = useState(schoolInfo.schoolType || 'Lycée');
   const [region, setRegion] = useState(schoolInfo.region || 'Maritime');
   const [location, setLocation] = useState(schoolInfo.location || '');
   const [phone, setPhone] = useState(schoolInfo.phone || '');
@@ -248,9 +248,9 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 <>
                   <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
                     <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
-                    ParamÃ¨tres de l'Ã‰tablissement
+                    Paramètres de l'Ã‰tablissement
                   </h1>
-                  <p className="text-xs sm:text-sm text-gray-500 font-medium">Mettez Ã  jour les coordonnÃ©es officielles, logo, signature et cachet de l'Ã©cole.</p>
+                  <p className="text-xs sm:text-sm text-gray-500 font-medium">Mettez à jour les coordonnées officielles, logo, signature et cachet de l'école.</p>
                 </>
               )}
             </div>
@@ -260,7 +260,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
             className="self-start sm:self-auto flex items-center gap-2 px-3.5 sm:px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors shadow-sm cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Retour Ã  la gestion des Ã©lÃ¨ves
+            Retour à la gestion des élèves
           </button>
         </div>
 
@@ -272,7 +272,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider">Compte Actuellement Suspendu</h4>
                 <p className="text-xs text-red-700 font-medium">
-                  Votre accÃ¨s Ã  la crÃ©ation et l'impression de cartes est temporairement restreint. Envoyez votre preuve de paiement dans le chat pour rÃ©activation immÃ©diate.
+                  Votre accès à la création et l'impression de cartes est temporairement restreint. Envoyez votre preuve de paiement dans le chat pour réactivation immédiate.
                 </p>
               </div>
             </div>
@@ -303,13 +303,13 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Formule Actuelle</span>
                     <h2 className="text-2xl font-black text-gray-900 mt-1 flex flex-wrap items-center gap-2">
                       {isEffectivePro 
-                        ? 'Plan PRO IllimitÃ©' 
+                        ? 'Plan PRO Illimité' 
                         : isPlanExpired
-                        ? 'Plan PRO ExpirÃ©'
+                        ? 'Plan PRO Expiré'
                         : schoolInfo.subscriptionPlan === 'suspended'
                         ? 'Compte Suspendu'
                         : trialInfo.isTrialExpired
-                        ? 'Essai 14 Jours ExpirÃ©'
+                        ? 'Essai 14 Jours Expiré'
                         : 'Essai Gratuit 14 Jours'}
                       {isEffectivePro && (
                         <span className="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">Actif</span>
@@ -324,7 +324,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                             : 'bg-emerald-100 text-emerald-800'
                         }`}>
                           {trialInfo.isTrialExpired
-                            ? 'ExpirÃ©'
+                            ? 'Expiré'
                             : `${trialInfo.daysRemaining} jour${trialInfo.daysRemaining > 1 ? 's' : ''} restant${trialInfo.daysRemaining > 1 ? 's' : ''}`}
                         </span>
                       )}
@@ -341,10 +341,10 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                   {!isEffectivePro && !isPlanExpired && schoolInfo.subscriptionPlan !== 'suspended' && (
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs font-bold text-gray-600">
-                        <span>DurÃ©e d'Essai Gratuit (14 Jours) :</span>
+                        <span>Durée d'Essai Gratuit (14 Jours) :</span>
                         <span className={trialInfo.isTrialExpired ? 'text-red-600 font-black' : 'text-emerald-700 font-black'}>
                           {trialInfo.isTrialExpired
-                            ? `ExpirÃ© le ${trialInfo.expiresAtDate}`
+                            ? `Expiré le ${trialInfo.expiresAtDate}`
                             : `${trialInfo.daysRemaining}j restant${trialInfo.daysRemaining > 1 ? 's' : ''} (jusqu'au ${trialInfo.expiresAtDate})`}
                         </span>
                       </div>
@@ -361,8 +361,8 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-bold text-gray-600">
-                      <span>Cartes GÃ©nÃ©rÃ©es :</span>
-                      <span className="text-gray-900">{studentsCount} / {isEffectivePro ? 'IllimitÃ©' : `${maxFreeStudents} max`}</span>
+                      <span>Cartes Générées :</span>
+                      <span className="text-gray-900">{studentsCount} / {isEffectivePro ? 'Illimité' : `${maxFreeStudents} max`}</span>
                     </div>
 
                     {!isEffectivePro && (
@@ -384,7 +384,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                         Abonnement annuel actif
                       </p>
                       <p className="text-[11px] text-emerald-700 font-semibold leading-relaxed">
-                        Votre Ã©cole bÃ©nÃ©ficie de l'impression illimitÃ©e de cartes, des exports PDF HD, du support prioritaire et du QR-code officiel.
+                        Votre école bénéficie de l'impression illimitée de cartes, des exports PDF HD, du support prioritaire et du QR-code officiel.
                         {schoolInfo.subscriptionExpiresAt && (
                           <span className="block mt-1 font-bold">Expire le : {new Date(schoolInfo.subscriptionExpiresAt).toLocaleDateString()}</span>
                         )}
@@ -394,30 +394,30 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-2">
                       <p className="text-xs text-amber-900 font-bold flex items-center gap-1.5">
                         <AlertTriangle className="w-4 h-4 text-amber-700" />
-                        Abonnement annuel arrivÃ© Ã  Ã©chÃ©ance
+                        Abonnement annuel arrivé à échéance
                       </p>
                       <p className="text-[11px] text-amber-800 font-semibold leading-relaxed">
-                        Votre abonnement PRO pour la session prÃ©cÃ©dente est arrivÃ© Ã  terme le {new Date(schoolInfo.subscriptionExpiresAt!).toLocaleDateString()}. Veuillez renouveler votre licence pour la nouvelle rentrÃ©e scolaire afin de rÃ©activer l'impression illimitÃ©e.
+                        Votre abonnement PRO pour la session précédente est arrivé à terme le {new Date(schoolInfo.subscriptionExpiresAt!).toLocaleDateString()}. Veuillez renouveler votre licence pour la nouvelle rentrée scolaire afin de réactiver l'impression illimitée.
                       </p>
                     </div>
                   ) : trialInfo.isTrialExpired ? (
                     <div className="p-4 bg-red-50 rounded-2xl border border-red-200 space-y-2">
                       <p className="text-xs text-red-900 font-bold flex items-center gap-1.5">
                         <AlertTriangle className="w-4 h-4 text-red-600" />
-                        PÃ©riode d'Essai Gratuit de 14 Jours ExpirÃ©e
+                        Période d'Essai Gratuit de 14 Jours Expirée
                       </p>
                       <p className="text-[11px] text-red-800 font-semibold leading-relaxed">
-                        Votre essai gratuit de 14 jours a expirÃ© le {trialInfo.expiresAtDate}. Activez le Plan PRO Annuel ci-dessous ou saisissez une clÃ© de licence pour dÃ©bloquer l'ajout d'Ã©lÃ¨ves et l'impression illimitÃ©e.
+                        Votre essai gratuit de 14 jours a expiré le {trialInfo.expiresAtDate}. Activez le Plan PRO Annuel ci-dessous ou saisissez une clé de licence pour débloquer l'ajout d'élèves et l'impression illimitée.
                       </p>
                     </div>
                   ) : (
                     <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-2">
                       <p className="text-xs text-amber-900 font-bold flex items-center gap-1.5">
                         <AlertTriangle className="w-4 h-4 text-amber-700" />
-                        Conditions de l'Essai Gratuit (14 Jours & {maxFreeStudents} Ã‰lÃ¨ves)
+                        Conditions de l'Essai Gratuit (14 Jours & {maxFreeStudents} Ã‰lèves)
                       </p>
                       <p className="text-[11px] text-amber-800 font-semibold leading-relaxed">
-                        Votre essai gratuit est valable <strong>14 jours</strong> (jusqu'au {trialInfo.expiresAtDate}) dans la limite de <strong>{maxFreeStudents} cartes scolaires</strong>. Passez au Plan PRO Annuel pour imprimer toutes les cartes de l'Ã©tablissement sans aucune restriction.
+                        Votre essai gratuit est valable <strong>14 jours</strong> (jusqu'au {trialInfo.expiresAtDate}) dans la limite de <strong>{maxFreeStudents} cartes scolaires</strong>. Passez au Plan PRO Annuel pour imprimer toutes les cartes de l'établissement sans aucune restriction.
                       </p>
                     </div>
                   )}
@@ -430,10 +430,10 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 <div className="double-bezel-inner p-6 space-y-4 bg-white">
                   <h2 className="text-sm font-extrabold text-gray-400 uppercase tracking-widest flex items-center gap-2">
                     <Key className="w-4 h-4 text-emerald-600" />
-                    Activer une ClÃ© de Licence PRO
+                    Activer une Clé de Licence PRO
                   </h2>
                   <p className="text-xs text-gray-500 font-semibold leading-relaxed">
-                    Vous avez reÃ§u une clÃ© de licence PRO de la part de l'administration ? Saisissez-la ci-dessous pour dÃ©bloquer immÃ©diatement votre compte.
+                    Vous avez reçu une clé de licence PRO de la part de l'administration ? Saisissez-la ci-dessous pour débloquer immédiatement votre compte.
                   </p>
 
                   {licenseFeedback && (
@@ -474,12 +474,12 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                       {isRedeemingLicense ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>VÃ©rification...</span>
+                          <span>Vérification...</span>
                         </>
                       ) : (
                         <>
                           <CheckCheck className="w-4 h-4" />
-                          <span>Activer la ClÃ©</span>
+                          <span>Activer la Clé</span>
                         </>
                       )}
                     </button>
@@ -495,7 +495,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     Assistance & Contacts Officiels
                   </h2>
                   <p className="text-xs text-gray-500 font-semibold leading-relaxed">
-                    Besoin d'aide ou d'une facture proforma ? Contactez notre Ã©quipe d'assistance :
+                    Besoin d'aide ou d'une facture proforma ? Contactez notre équipe d'assistance :
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
                     <a 
@@ -522,9 +522,9 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
               </div>
             </div>
 
-            {/* Colonne de RÃ¨glement & Abonnement */}
+            {/* Colonne de Règlement & Abonnement */}
             <div className="lg:col-span-6 space-y-6">
-              {/* 1. Bloc Paiement SÃ©curisÃ© en Ligne Multi-Formules (Toujours visible et mis en valeur) */}
+              {/* 1. Bloc Paiement Sécurisé en Ligne Multi-Formules (Toujours visible et mis en valeur) */}
               <div className="double-bezel-outer">
                 <div className="double-bezel-inner p-6 space-y-4 bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-300 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-200/80">
@@ -534,20 +534,20 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                       </div>
                       <div>
                         <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                          Paiement SÃ©curisÃ© en Ligne
+                          Paiement Sécurisé en Ligne
                         </h2>
                         <p className="text-[11px] text-emerald-800 font-bold">
-                          Activation PRO ImmÃ©diate & Automatique âš¡
+                          Activation PRO Immédiate & Automatique âš¡
                         </p>
                       </div>
                     </div>
                     <span className="text-[9px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-2xs">
-                      InstantanÃ©
+                      Instantané
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-700 font-medium leading-relaxed">
-                    RÃ©glez en 1 clic par <strong>T-Money</strong>, <strong>Flooz</strong> ou <strong>Carte bancaire</strong>. Votre compte est dÃ©bloquÃ© sans dÃ©lai d'attente :
+                    Réglez en 1 clic par <strong>T-Money</strong>, <strong>Flooz</strong> ou <strong>Carte bancaire</strong>. Votre compte est débloqué sans délai d'attente :
                   </p>
 
                   {/* Liste des forfaits disponibles pour paiement en ligne */}
@@ -660,7 +660,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 </div>
               </div>
 
-              {/* 2. Bloc RÃ¨glement Manuel Mobile Money (T-Money & Flooz direct) */}
+              {/* 2. Bloc Règlement Manuel Mobile Money (T-Money & Flooz direct) */}
               <div className="double-bezel-outer">
                 <div className="double-bezel-inner p-6 space-y-5 bg-white">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -673,7 +673,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                           Option alternative : Transfert Manuel Mobile Money
                         </h2>
                         <p className="text-[11px] text-slate-500 font-medium">
-                          Validation par l'administrateur aprÃ¨s rÃ©ception du reÃ§u
+                          Validation par l'administrateur après réception du reçu
                         </p>
                       </div>
                     </div>
@@ -687,7 +687,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     <div className="p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 rounded-2xl text-white flex items-center justify-between shadow-md">
                       <div>
                         <span className="text-[10px] font-black text-amber-300 uppercase tracking-wider block">Tarif Annuel PRO</span>
-                        <h3 className="text-base font-black text-white mt-0.5">Licence Cartes IllimitÃ©es (365 Jours)</h3>
+                        <h3 className="text-base font-black text-white mt-0.5">Licence Cartes Illimitées (365 Jours)</h3>
                       </div>
                       <div className="text-right">
                         <span className="text-xl font-black text-emerald-200">
@@ -727,12 +727,12 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                           type="button"
                           onClick={() => handleCopyNumber(platformSettings.tmoneyNumber || '+228 90 00 00 00')}
                           className="px-3 py-1.5 bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 shrink-0 shadow-xs"
-                          title="Copier le numÃ©ro T-Money"
+                          title="Copier le numéro T-Money"
                         >
                           {copiedNumber === (platformSettings.tmoneyNumber || '+228 90 00 00 00') ? (
                             <>
                               <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700">CopiÃ© !</span>
+                              <span className="text-emerald-700">Copié !</span>
                             </>
                           ) : (
                             <>
@@ -763,12 +763,12 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                           type="button"
                           onClick={() => handleCopyNumber(platformSettings.floozNumber || '+228 95 00 00 00')}
                           className="px-3 py-1.5 bg-white hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 shrink-0 shadow-xs"
-                          title="Copier le numÃ©ro Flooz"
+                          title="Copier le numéro Flooz"
                         >
                           {copiedNumber === (platformSettings.floozNumber || '+228 95 00 00 00') ? (
                             <>
                               <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
-                              <span className="text-emerald-700">CopiÃ© !</span>
+                              <span className="text-emerald-700">Copié !</span>
                             </>
                           ) : (
                             <>
@@ -784,20 +784,20 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     <div className="p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200/80 space-y-2">
                       <p className="text-[11px] font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                         <Zap className="w-3.5 h-3.5 text-amber-500" />
-                        ProcÃ©dure d'activation en 3 Ã©tapes :
+                        Procédure d'activation en 3 étapes :
                       </p>
                       <ol className="text-xs text-slate-600 space-y-1.5 font-medium pl-1">
                         <li className="flex items-start gap-2">
                           <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
-                          <span>TransfÃ©rez les <strong>{(platformSettings.annualPriceCFA || 30000).toLocaleString()} FCFA</strong> vers le numÃ©ro T-Money ou Flooz ci-dessus.</span>
+                          <span>Transférez les <strong>{(platformSettings.annualPriceCFA || 30000).toLocaleString()} FCFA</strong> vers le numéro T-Money ou Flooz ci-dessus.</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
-                          <span>Faites une capture d'Ã©cran du SMS de confirmation de transfert reÃ§u sur votre tÃ©lÃ©phone.</span>
+                          <span>Faites une capture d'écran du SMS de confirmation de transfert reçu sur votre téléphone.</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
-                          <span>Envoyez la capture dans le <strong>Chat d'assistance</strong> ci-dessous. DÃ¨s rÃ©ception, l'administrateur valide votre compte immÃ©diatement.</span>
+                          <span>Envoyez la capture dans le <strong>Chat d'assistance</strong> ci-dessous. Dès réception, l'administrateur valide votre compte immédiatement.</span>
                         </li>
                       </ol>
                     </div>
@@ -811,7 +811,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                           className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 cursor-pointer active:scale-95 transition-all"
                         >
                           <MessageSquare className="w-4 h-4" />
-                          <span>Ouvrir le Chat & Envoyer le ReÃ§u</span>
+                          <span>Ouvrir le Chat & Envoyer le Reçu</span>
                         </button>
                       )}
                       {platformSettings.whatsappNumber && (
@@ -841,7 +841,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
 
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Nom de l'Ã©tablissement</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Nom de l'établissement</label>
                   <input 
                     type="text" 
                     value={name} 
@@ -859,28 +859,28 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                       onChange={e => setSchoolType(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus-brand outline-none text-sm bg-white cursor-pointer font-semibold"
                     >
-                      <option value="LycÃ©e">LycÃ©e (Second cycle)</option>
-                      <option value="CollÃ¨ge">CollÃ¨ge (Premier cycle)</option>
+                      <option value="Lycée">Lycée (Second cycle)</option>
+                      <option value="Collège">Collège (Premier cycle)</option>
                       <option value="Complexe Scolaire">Complexe Scolaire (Primaire & Sec.)</option>
                       <option value="Primaire">Primaire / Maternelle</option>
-                      <option value="UniversitÃ© / Institut">UniversitÃ© / Institut Sup.</option>
+                      <option value="Université / Institut">Université / Institut Sup.</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Ville / LocalitÃ©</label>
+                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Ville / Localité</label>
                     <input 
                       type="text" 
                       value={location} 
                       onChange={e => setLocation(e.target.value)}
                       required
-                      placeholder="LomÃ©, Togo"
+                      placeholder="Lomé, Togo"
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus-brand outline-none text-sm font-semibold"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">TÃ©lÃ©phone WhatsApp (Paiement/Alerte)</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1.5">Téléphone WhatsApp (Paiement/Alerte)</label>
                   <div className="relative">
                     <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input 
@@ -898,7 +898,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 <div className="pt-4 flex items-center justify-between border-t border-slate-200/80 gap-4">
                   {saveStatus === 'success' && (
                     <span className="text-xs text-emerald-800 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Profil mis Ã  jour !
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Profil mis à jour !
                     </span>
                   )}
                   {saveStatus === 'error' && (
