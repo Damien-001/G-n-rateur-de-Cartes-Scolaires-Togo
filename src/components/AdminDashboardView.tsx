@@ -2121,7 +2121,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     <div className="flex items-center justify-between pb-3 border-b border-slate-200/70 shrink-0">
                       <div className="flex items-center gap-2">
                         <MessageSquare className="w-4 h-4 text-emerald-600" />
-                        <h3 className="text-xs font-black text-gray-800 uppercase tracking-wider">Discussions & Preuves</h3>
+                        <h3 className="text-xs font-black text-gray-800 uppercase tracking-wider">Discussions Support</h3>
                       </div>
                       <span className="text-[10px] font-bold text-gray-400">{sortedConversations.length} échanges</span>
                     </div>
@@ -2205,16 +2205,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </div>
 
                               <div className="flex items-center gap-2">
-                                {schoolPlan !== 'pro' ? (
-                                  <button
-                                    onClick={() => handleOpenDirectActivation(currentSchool?.userId || selectedSchoolChatId, schoolDisplayName, schoolPlan, schoolPhone)}
-                                    className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
-                                    title="Valider le paiement et activer directement le compte PRO"
-                                  >
-                                    <Zap className="w-4 h-4 text-amber-300" />
-                                    Valider Paiement & Activer PRO
-                                  </button>
-                                ) : (
+                                {schoolPlan === 'pro' && (
                                   <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center gap-1">
                                     <CheckCheck className="w-4 h-4" /> Abonnement PRO Validé
                                   </span>
