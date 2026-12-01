@@ -2825,6 +2825,28 @@ export async function fetchChatMessages(schoolId?: string): Promise<ChatMessage[
     messagesList.push(msg);
   };
 
+  // Charger depuis Cloudflare D1 (/api/chat-messages)
+  try {
+    const query = schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : '';
+    const cfRes = await cfFetch(`/api/chat-messages${query}`);
+    if (cfRes.ok) {
+      const cfJson = await cfRes.json();
+      const rows = Array.isArray(cfJson?.data) ? cfJson.data : [];
+      for (const r of rows) {
+        addUnique({
+          id: r.id,
+          schoolId: r.school_id,
+          schoolName: r.school_name || 'Établissement',
+          senderRole: (r.sender === 'admin' ? 'admin' : 'school'),
+          message: r.text || '',
+          attachmentUrl: r.attachment_url || undefined,
+          createdAt: r.created_at,
+          status: 'sent'
+        });
+      }
+    }
+  } catch { }
+
   // 1. Try Supabase chat_messages (Primary, uniquement si en ligne)
   if (isAppOnline()) {
     try {
