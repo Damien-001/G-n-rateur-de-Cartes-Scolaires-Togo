@@ -35,6 +35,59 @@ function unauthorized(message = 'Non autorisé') {
 /**
  * Récupère l'utilisateur associé au Bearer token
  */
+const ADMIN_EMAILS = ['admin@cardschool.tg', 'fanoukomladamien@gmail.com', 'fanouakpadja@gmail.com'];
+
+function base64UrlToUint8Array(b64url: string): Uint8Array {
+  const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function verifyFirebaseIdToken(token: string) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const header = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[1])));
+    const now = Math.floor(Date.now() / 1000);
+    if (!payload.sub || !payload.exp || payload.exp < now) return null;
+    if (!String(payload.iss || '').startsWith('https://securetoken.google.com/')) return null;
+
+    const jwksRes = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+    if (!jwksRes.ok) return null;
+    const { keys } = (await jwksRes.json()) as { keys: any[] };
+    const jwk = keys?.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const valid = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      base64UrlToUint8Array(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+    );
+    if (!valid) return null;
+
+    const email = String(payload.email || '').toLowerCase();
+    return {
+      id: payload.sub,
+      user_id: payload.sub,
+      email,
+      role: ADMIN_EMAILS.includes(email) ? 'admin' : 'school',
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function authenticateUser(req: Request, env: Env) {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -43,6 +96,11 @@ async function authenticateUser(req: Request, env: Env) {
   const token = authHeader.substring(7).trim();
   if (!token) return null;
 
+  if (token.split('.').length === 3) {
+    const fbUser = await verifyFirebaseIdToken(token);
+    if (fbUser) return fbUser;
+  }
+
   const sessionRow = await env.DB.prepare(
     `SELECT s.user_id, s.expires_at, u.id, u.email, u.full_name, u.school_name, u.school_type, u.location, u.phone, u.role
      FROM sessions s
@@ -50,6 +108,10 @@ async function authenticateUser(req: Request, env: Env) {
      WHERE s.token = ? AND datetime(s.expires_at) > datetime('now')`
   ).bind(token).first();
 
+  if (sessionRow) {
+    const email = String((sessionRow as any).email || '').toLowerCase();
+    if (ADMIN_EMAILS.includes(email)) (sessionRow as any).role = 'admin';
+  }
   return sessionRow as any;
 }
 
@@ -280,7 +342,12 @@ export default {
 
       // ─── 5. SCHOOL_INFO : GET & PUT ───────────────────────────────
       if (url.pathname.startsWith('/api/school-info')) {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser) return unauthorized();
         const targetUserId = url.searchParams.get('userId');
+        if (targetUserId && targetUserId !== authUser.id && authUser.role !== 'admin') {
+          return unauthorized('Accès refusé à cet établissement.');
+        }
 
         if (req.method === 'GET') {
           if (!targetUserId) return badRequest('userId manquant.');
@@ -469,6 +536,10 @@ export default {
 
       // ─── 8. ADMIN : SUPPRESSION D'UNE ÉCOLE ──────────────────────
       if (url.pathname === '/api/admin/school' && req.method === 'DELETE') {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser || authUser.role !== 'admin') {
+          return unauthorized('Accès administrateur requis.');
+        }
         const body: any = await req.json().catch(() => ({}));
         const targetUserId = url.searchParams.get('userId') || body.userId;
         if (!targetUserId) return badRequest('userId manquant.');
@@ -613,29 +684,30 @@ export default {
         if (webhookSecret && String(webhookSecret).trim() !== '') {
           const sig = req.headers.get('x-webhook-signature') || '';
           const ts = req.headers.get('x-webhook-timestamp') || '';
-          if (sig && ts) {
-            const now = Math.floor(Date.now() / 1000);
-            if (Math.abs(now - Number(ts)) > 300) {
-              return json({ ok: false, error: 'Horodatage webhook expiré' }, 401);
-            }
-            const key = await crypto.subtle.importKey(
-              'raw',
-              new TextEncoder().encode(String(webhookSecret).trim()),
-              { name: 'HMAC', hash: 'SHA-256' },
-              false,
-              ['sign']
-            );
-            const mac = await crypto.subtle.sign(
-              'HMAC',
-              key,
-              new TextEncoder().encode(`${ts}.${rawBody}`)
-            );
-            const expectedHex = Array.from(new Uint8Array(mac))
-              .map((b) => b.toString(16).padStart(2, '0'))
-              .join('');
-            if (expectedHex !== sig.toLowerCase()) {
-              return json({ ok: false, error: 'Signature webhook SasPay invalide' }, 401);
-            }
+          if (!sig || !ts) {
+            return json({ ok: false, error: 'Signature ou horodatage webhook manquant' }, 401);
+          }
+          const now = Math.floor(Date.now() / 1000);
+          if (Math.abs(now - Number(ts)) > 300) {
+            return json({ ok: false, error: 'Horodatage webhook expiré' }, 401);
+          }
+          const key = await crypto.subtle.importKey(
+            'raw',
+            new TextEncoder().encode(String(webhookSecret).trim()),
+            { name: 'HMAC', hash: 'SHA-256' },
+            false,
+            ['sign']
+          );
+          const mac = await crypto.subtle.sign(
+            'HMAC',
+            key,
+            new TextEncoder().encode(`${ts}.${rawBody}`)
+          );
+          const expectedHex = Array.from(new Uint8Array(mac))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+          if (expectedHex !== sig.toLowerCase()) {
+            return json({ ok: false, error: 'Signature webhook SasPay invalide' }, 401);
           }
         }
 

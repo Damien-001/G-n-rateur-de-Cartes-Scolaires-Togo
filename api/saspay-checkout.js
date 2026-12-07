@@ -40,9 +40,15 @@ export default async function handler(req, res) {
       });
     }
 
-    const numericAmount = Number(String(amount).replace(/[^\d.]/g, ''));
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return res.status(400).json({ ok: false, error: 'Montant invalide.' });
+    const SERVER_PLAN_PRICES = {
+      annual: 30000,
+      pro: 30000,
+      standard: 15000
+    };
+    const serverPrice = plan_id && SERVER_PLAN_PRICES[String(plan_id).toLowerCase()];
+    const numericAmount = serverPrice || Number(String(amount).replace(/[^\d.]/g, ''));
+    if (!Number.isFinite(numericAmount) || numericAmount < 1000) {
+      return res.status(400).json({ ok: false, error: 'Montant invalide ou inférieur au minimum autorisé.' });
     }
 
     const payload = {
