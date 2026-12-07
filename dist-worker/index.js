@@ -1,125 +1,175 @@
-async function C(r) {
-  const a = new TextEncoder(), n = crypto.getRandomValues(new Uint8Array(16)), E = await crypto.subtle.importKey(
+async function U(r) {
+  const a = new TextEncoder(), s = crypto.getRandomValues(new Uint8Array(16)), l = await crypto.subtle.importKey(
     "raw",
     a.encode(r),
     { name: "PBKDF2" },
     !1,
     ["deriveBits", "deriveKey"]
-  ), b = await crypto.subtle.deriveBits(
+  ), p = await crypto.subtle.deriveBits(
     {
       name: "PBKDF2",
-      salt: n,
+      salt: s,
       iterations: 1e5,
       hash: "SHA-256"
     },
-    E,
+    l,
     256
-  ), D = Array.from(n).map((x) => x.toString(16).padStart(2, "0")).join(""), N = Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("");
-  return `${D}:${N}`;
+  ), E = Array.from(s).map((S) => S.toString(16).padStart(2, "0")).join(""), w = Array.from(new Uint8Array(p)).map((S) => S.toString(16).padStart(2, "0")).join("");
+  return `${E}:${w}`;
 }
-async function P(r, a) {
+async function M(r, a) {
   try {
-    const [n, E] = a.split(":");
-    if (!n || !E) return !1;
-    const b = new Uint8Array(n.match(/.{1,2}/g).map((t) => parseInt(t, 16))), D = new TextEncoder(), N = await crypto.subtle.importKey(
+    const [s, l] = a.split(":");
+    if (!s || !l) return !1;
+    const p = new Uint8Array(s.match(/.{1,2}/g).map((t) => parseInt(t, 16))), E = new TextEncoder(), w = await crypto.subtle.importKey(
       "raw",
-      D.encode(r),
+      E.encode(r),
       { name: "PBKDF2" },
       !1,
       ["deriveBits", "deriveKey"]
-    ), x = await crypto.subtle.deriveBits(
+    ), S = await crypto.subtle.deriveBits(
       {
         name: "PBKDF2",
-        salt: b,
+        salt: p,
         iterations: 1e5,
         hash: "SHA-256"
       },
-      N,
+      w,
       256
     );
-    return Array.from(new Uint8Array(x)).map((t) => t.toString(16).padStart(2, "0")).join("") === E;
+    return Array.from(new Uint8Array(S)).map((t) => t.toString(16).padStart(2, "0")).join("") === l;
   } catch {
     return !1;
   }
 }
-function A() {
+function L() {
   const r = crypto.getRandomValues(new Uint8Array(32));
   return Array.from(r).map((a) => a.toString(16).padStart(2, "0")).join("");
 }
-function w() {
+function O() {
   return typeof crypto.randomUUID == "function" ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (r) => {
     const a = Math.random() * 16 | 0;
     return (r === "x" ? a : a & 3 | 8).toString(16);
   });
 }
-const B = {
+const k = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization"
 };
-function i(r, a = 200) {
+function c(r, a = 200) {
   return new Response(JSON.stringify(r), {
     status: a,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      ...B
+      ...k
     }
   });
 }
-function h(r) {
-  return i({ error: r, success: !1 }, 400);
+function T(r) {
+  return c({ error: r, success: !1 }, 400);
 }
-function L(r = "Non autorisé") {
-  return i({ error: r, success: !1 }, 401);
+function I(r = "Non autorisé") {
+  return c({ error: r, success: !1 }, 401);
 }
-async function F(r, a) {
-  const n = r.headers.get("Authorization");
-  if (!n || !n.startsWith("Bearer "))
+const P = ["admin@cardschool.tg", "fanoukomladamien@gmail.com", "fanouakpadja@gmail.com"];
+function C(r) {
+  const a = r.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((r.length + 3) % 4), s = atob(a), l = new Uint8Array(s.length);
+  for (let p = 0; p < s.length; p++) l[p] = s.charCodeAt(p);
+  return l;
+}
+async function W(r) {
+  try {
+    const a = r.split(".");
+    if (a.length !== 3) return null;
+    const s = JSON.parse(new TextDecoder().decode(C(a[0]))), l = JSON.parse(new TextDecoder().decode(C(a[1]))), p = Math.floor(Date.now() / 1e3);
+    if (!l.sub || !l.exp || l.exp < p || !String(l.iss || "").startsWith("https://securetoken.google.com/")) return null;
+    const E = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+    if (!E.ok) return null;
+    const { keys: w } = await E.json(), S = w == null ? void 0 : w.find((o) => o.kid === s.kid);
+    if (!S) return null;
+    const R = await crypto.subtle.importKey(
+      "jwk",
+      S,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      !1,
+      ["verify"]
+    );
+    if (!await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      R,
+      C(a[2]),
+      new TextEncoder().encode(`${a[0]}.${a[1]}`)
+    )) return null;
+    const e = String(l.email || "").toLowerCase();
+    return {
+      id: l.sub,
+      user_id: l.sub,
+      email: e,
+      role: P.includes(e) ? "admin" : "school"
+    };
+  } catch {
     return null;
-  const E = n.substring(7).trim();
-  return E ? await a.DB.prepare(
+  }
+}
+async function B(r, a) {
+  const s = r.headers.get("Authorization");
+  if (!s || !s.startsWith("Bearer "))
+    return null;
+  const l = s.substring(7).trim();
+  if (!l) return null;
+  if (l.split(".").length === 3) {
+    const E = await W(l);
+    if (E) return E;
+  }
+  const p = await a.DB.prepare(
     `SELECT s.user_id, s.expires_at, u.id, u.email, u.full_name, u.school_name, u.school_type, u.location, u.phone, u.role
      FROM sessions s
      JOIN users u ON s.user_id = u.id
      WHERE s.token = ? AND datetime(s.expires_at) > datetime('now')`
-  ).bind(E).first() : null;
+  ).bind(l).first();
+  if (p) {
+    const E = String(p.email || "").toLowerCase();
+    P.includes(E) && (p.role = "admin");
+  }
+  return p;
 }
-const M = {
+const z = {
   async fetch(r, a) {
-    var E, b, D, N, x, R;
-    const n = new URL(r.url);
+    var l, p, E, w, S, R;
+    const s = new URL(r.url);
     if (r.method === "OPTIONS")
-      return new Response(null, { headers: B });
+      return new Response(null, { headers: k });
     try {
-      if (n.pathname === "/api/auth/register" && r.method === "POST") {
-        const t = await r.json(), { email: e, password: o, fullName: c, schoolName: l, schoolType: s, location: d, phone: _ } = t;
+      if (s.pathname === "/api/auth/register" && r.method === "POST") {
+        const t = await r.json(), { email: e, password: o, fullName: i, schoolName: d, schoolType: n, location: u, phone: g } = t;
         if (!e || !o)
-          return h("Email et mot de passe requis.");
-        const p = e.trim().toLowerCase();
-        if (await a.DB.prepare("SELECT id FROM users WHERE email = ?").bind(p).first())
-          return h("Un compte avec cet email existe déjà.");
-        const f = w(), m = await C(o), T = (c || p).trim(), S = (l || T).trim().toUpperCase();
+          return T("Email et mot de passe requis.");
+        const h = e.trim().toLowerCase();
+        if (await a.DB.prepare("SELECT id FROM users WHERE email = ?").bind(h).first())
+          return T("Un compte avec cet email existe déjà.");
+        const f = O(), _ = await U(o), x = (i || h).trim(), b = (d || x).trim().toUpperCase();
         await a.DB.prepare(
           `INSERT INTO users (id, email, password_hash, full_name, school_name, school_type, location, phone)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         ).bind(
           f,
-          p,
-          m,
-          T,
-          S,
-          s || "Lycée",
-          d || "",
-          _ || ""
+          h,
+          _,
+          x,
+          b,
+          n || "Lycée",
+          u || "",
+          g || ""
         ).run();
-        const u = w(), g = JSON.stringify({
+        const m = O(), D = JSON.stringify({
           headerBg: "#047857",
           headerText: "#ffffff",
           footerBar: "#059669",
           matriculeText: "#065f46",
-          schoolType: s || "Lycée",
-          location: d || "",
-          phone: _ || "",
+          schoolType: n || "Lycée",
+          location: u || "",
+          phone: g || "",
           subscriptionPlan: "free",
           subscriptionExpiresAt: "",
           trialExpiresAt: new Date(Date.now() + 336 * 3600 * 1e3).toISOString().split("T")[0],
@@ -129,50 +179,50 @@ const M = {
         await a.DB.prepare(
           `INSERT INTO school_info (id, user_id, name, card_colors)
            VALUES (?, ?, ?, ?)`
-        ).bind(u, f, S, g).run();
-        const O = A(), I = new Date(Date.now() + 720 * 3600 * 1e3).toISOString();
+        ).bind(m, f, b, D).run();
+        const N = L(), A = new Date(Date.now() + 720 * 3600 * 1e3).toISOString();
         return await a.DB.prepare(
           `INSERT INTO sessions (id, user_id, token, expires_at)
            VALUES (?, ?, ?, ?)`
-        ).bind(w(), f, O, I).run(), i({
+        ).bind(O(), f, N, A).run(), c({
           success: !0,
-          token: O,
+          token: N,
           session: {
             userId: f,
-            email: p,
-            fullName: T,
-            schoolName: S,
-            schoolType: s || "Lycée",
-            location: d || "",
-            phone: _ || ""
+            email: h,
+            fullName: x,
+            schoolName: b,
+            schoolType: n || "Lycée",
+            location: u || "",
+            phone: g || ""
           }
         });
       }
-      if (n.pathname === "/api/auth/login" && r.method === "POST") {
+      if (s.pathname === "/api/auth/login" && r.method === "POST") {
         const t = await r.json(), { email: e, password: o } = t;
         if (!e || !o)
-          return h("Email et mot de passe requis.");
-        const c = e.trim().toLowerCase(), l = await a.DB.prepare(
+          return T("Email et mot de passe requis.");
+        const i = e.trim().toLowerCase(), d = await a.DB.prepare(
           "SELECT * FROM users WHERE email = ?"
-        ).bind(c).first();
-        if (!l) {
-          const m = w(), T = await C(o), S = c, u = S.split("@")[0].toUpperCase(), g = u;
+        ).bind(i).first();
+        if (!d) {
+          const _ = O(), x = await U(o), b = i, m = b.split("@")[0].toUpperCase(), D = m;
           await a.DB.prepare(
             `INSERT INTO users (id, email, password_hash, full_name, school_name, school_type, location, phone)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-          ).bind(m, S, T, u, g, "Collège", "Lomé", "").run();
-          const O = A(), I = new Date(Date.now() + 720 * 3600 * 1e3).toISOString();
+          ).bind(_, b, x, m, D, "Collège", "Lomé", "").run();
+          const N = L(), A = new Date(Date.now() + 720 * 3600 * 1e3).toISOString();
           return await a.DB.prepare(
             `INSERT INTO sessions (id, user_id, token, expires_at)
              VALUES (?, ?, ?, ?)`
-          ).bind(w(), m, O, I).run(), i({
+          ).bind(O(), _, N, A).run(), c({
             success: !0,
-            token: O,
+            token: N,
             session: {
-              userId: m,
-              email: S,
-              fullName: u,
-              schoolName: g,
+              userId: _,
+              email: b,
+              fullName: m,
+              schoolName: D,
               schoolType: "Collège",
               location: "Lomé",
               phone: "",
@@ -180,48 +230,48 @@ const M = {
             }
           });
         }
-        if (!l.password_hash || !await P(o, l.password_hash))
-          return L("Email ou mot de passe incorrect.");
-        const d = A(), _ = new Date(Date.now() + 720 * 3600 * 1e3).toISOString(), [, p, y] = await Promise.all([
+        if (!d.password_hash || !await M(o, d.password_hash))
+          return I("Email ou mot de passe incorrect.");
+        const u = L(), g = new Date(Date.now() + 720 * 3600 * 1e3).toISOString(), [, h, y] = await Promise.all([
           a.DB.prepare(
             `INSERT INTO sessions (id, user_id, token, expires_at)
              VALUES (?, ?, ?, ?)`
-          ).bind(w(), l.id, d, _).run(),
-          a.DB.prepare("SELECT * FROM school_info WHERE user_id = ?").bind(l.id).first(),
-          a.DB.prepare("SELECT * FROM students WHERE user_id = ? ORDER BY created_at ASC").bind(l.id).all()
+          ).bind(O(), d.id, u, g).run(),
+          a.DB.prepare("SELECT * FROM school_info WHERE user_id = ?").bind(d.id).first(),
+          a.DB.prepare("SELECT * FROM students WHERE user_id = ? ORDER BY created_at ASC").bind(d.id).all()
         ]);
         let f = null;
-        if (p) {
-          let m = {};
+        if (h) {
+          let _ = {};
           try {
-            m = typeof p.card_colors == "string" ? JSON.parse(p.card_colors) : p.card_colors;
+            _ = typeof h.card_colors == "string" ? JSON.parse(h.card_colors) : h.card_colors;
           } catch {
           }
           f = {
-            ...p,
-            card_colors: m
+            ...h,
+            card_colors: _
           };
         }
-        return i({
+        return c({
           success: !0,
-          token: d,
+          token: u,
           session: {
-            userId: l.id,
-            email: l.email,
-            fullName: l.full_name,
-            schoolName: l.school_name,
-            schoolType: l.school_type,
-            location: l.location,
-            phone: l.phone,
-            role: l.role
+            userId: d.id,
+            email: d.email,
+            fullName: d.full_name,
+            schoolName: d.school_name,
+            schoolType: d.school_type,
+            location: d.location,
+            phone: d.phone,
+            role: d.role
           },
           schoolInfo: f,
           students: (y == null ? void 0 : y.results) || []
         });
       }
-      if (n.pathname === "/api/auth/me" && r.method === "GET") {
-        const t = await F(r, a);
-        return t ? i({
+      if (s.pathname === "/api/auth/me" && r.method === "GET") {
+        const t = await B(r, a);
+        return t ? c({
           success: !0,
           session: {
             userId: t.id,
@@ -233,40 +283,44 @@ const M = {
             phone: t.phone,
             role: t.role
           }
-        }) : L();
+        }) : I();
       }
-      if (n.pathname === "/api/auth/logout" && r.method === "POST") {
+      if (s.pathname === "/api/auth/logout" && r.method === "POST") {
         const t = r.headers.get("Authorization");
         if (t && t.startsWith("Bearer ")) {
           const e = t.substring(7).trim();
           await a.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(e).run();
         }
-        return i({ success: !0 });
+        return c({ success: !0 });
       }
-      if (n.pathname.startsWith("/api/school-info")) {
-        const t = n.searchParams.get("userId");
+      if (s.pathname.startsWith("/api/school-info")) {
+        const t = await B(r, a);
+        if (!t) return I();
+        const e = s.searchParams.get("userId");
+        if (e && e !== t.id && t.role !== "admin")
+          return I("Accès refusé à cet établissement.");
         if (r.method === "GET") {
-          if (!t) return h("userId manquant.");
-          const e = await a.DB.prepare(
+          if (!e) return T("userId manquant.");
+          const o = await a.DB.prepare(
             "SELECT * FROM school_info WHERE user_id = ?"
-          ).bind(t).first();
-          if (!e) return i({ data: null });
-          let o = {};
+          ).bind(e).first();
+          if (!o) return c({ data: null });
+          let i = {};
           try {
-            o = typeof e.card_colors == "string" ? JSON.parse(e.card_colors) : e.card_colors;
+            i = typeof o.card_colors == "string" ? JSON.parse(o.card_colors) : o.card_colors;
           } catch {
           }
-          return i({
+          return c({
             data: {
-              ...e,
-              card_colors: o
+              ...o,
+              card_colors: i
             }
           });
         }
         if (r.method === "PUT" || r.method === "POST") {
-          const e = await r.json(), { user_id: o, name: c, logo_url: l, signature_url: s, stamp_url: d, card_colors: _ } = e, p = o || t;
-          if (!p) return h("user_id manquant.");
-          const y = typeof _ == "object" ? JSON.stringify(_) : _;
+          const o = await r.json(), { user_id: i, name: d, logo_url: n, signature_url: u, stamp_url: g, card_colors: h } = o, y = i || e;
+          if (!y) return T("user_id manquant.");
+          const f = typeof h == "object" ? JSON.stringify(h) : h;
           return await a.DB.prepare(
             `INSERT INTO school_info (id, user_id, name, logo_url, signature_url, stamp_url, card_colors, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -278,29 +332,29 @@ const M = {
                card_colors = excluded.card_colors,
                updated_at = datetime('now')`
           ).bind(
-            e.id || w(),
-            p,
-            c || "",
-            l || null,
-            s || null,
-            d || null,
-            y || "{}"
-          ).run(), i({ success: !0 });
+            o.id || O(),
+            y,
+            d || "",
+            n || null,
+            u || null,
+            g || null,
+            f || "{}"
+          ).run(), c({ success: !0 });
         }
       }
-      if (n.pathname.startsWith("/api/students")) {
-        const t = n.searchParams.get("userId");
+      if (s.pathname.startsWith("/api/students")) {
+        const t = s.searchParams.get("userId");
         if (r.method === "GET") {
-          if (!t) return h("userId manquant.");
+          if (!t) return T("userId manquant.");
           const { results: e } = await a.DB.prepare(
             "SELECT * FROM students WHERE user_id = ? ORDER BY created_at ASC"
           ).bind(t).all();
-          return i({ data: e || [] });
+          return c({ data: e || [] });
         }
-        if (r.method === "POST" && !n.pathname.includes("/bulk")) {
+        if (r.method === "POST" && !s.pathname.includes("/bulk")) {
           const e = await r.json(), o = e.user_id || t;
-          if (!o) return h("user_id manquant.");
-          const c = e.id && e.id.length > 10 ? e.id : w();
+          if (!o) return T("user_id manquant.");
+          const i = e.id && e.id.length > 10 ? e.id : O();
           return await a.DB.prepare(
             `INSERT INTO students (id, user_id, first_name, last_name, matricule, class_name, school_year, birth_date, birth_place, exam_center, photo_url, expiration_date, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -317,7 +371,7 @@ const M = {
                expiration_date = excluded.expiration_date,
                updated_at = datetime('now')`
           ).bind(
-            c,
+            i,
             o,
             e.first_name || e.firstName || "",
             e.last_name || e.lastName || "",
@@ -329,42 +383,42 @@ const M = {
             e.exam_center || e.examCenter || null,
             e.photo_url || e.photoUrl || null,
             e.expiration_date || e.expirationDate || null
-          ).run(), i({ success: !0, id: c });
+          ).run(), c({ success: !0, id: i });
         }
-        if (r.method === "POST" && n.pathname.includes("/bulk")) {
-          const e = await r.json(), o = Array.isArray(e) ? e : e.students, c = e.userId || t;
-          if (!c || !o || !Array.isArray(o)) return h("Données invalides.");
-          const l = o.map((s) => {
-            const d = s.id && s.id.length > 10 && !s.id.startsWith("local_") ? s.id : w();
+        if (r.method === "POST" && s.pathname.includes("/bulk")) {
+          const e = await r.json(), o = Array.isArray(e) ? e : e.students, i = e.userId || t;
+          if (!i || !o || !Array.isArray(o)) return T("Données invalides.");
+          const d = o.map((n) => {
+            const u = n.id && n.id.length > 10 && !n.id.startsWith("local_") ? n.id : O();
             return a.DB.prepare(
               `INSERT INTO students (id, user_id, first_name, last_name, matricule, class_name, school_year, birth_date, birth_place, exam_center, photo_url, expiration_date, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
             ).bind(
-              d,
-              c,
-              s.first_name || s.firstName || "",
-              s.last_name || s.lastName || "",
-              s.matricule || "",
-              s.class_name || s.className || "",
-              s.school_year || s.schoolYear || "",
-              s.birth_date || s.birthDate || null,
-              s.birth_place || s.birthPlace || null,
-              s.exam_center || s.examCenter || null,
-              s.photo_url || s.photoUrl || null,
-              s.expiration_date || s.expirationDate || null
+              u,
+              i,
+              n.first_name || n.firstName || "",
+              n.last_name || n.lastName || "",
+              n.matricule || "",
+              n.class_name || n.className || "",
+              n.school_year || n.schoolYear || "",
+              n.birth_date || n.birthDate || null,
+              n.birth_place || n.birthPlace || null,
+              n.exam_center || n.examCenter || null,
+              n.photo_url || n.photoUrl || null,
+              n.expiration_date || n.expirationDate || null
             );
           });
-          return await a.DB.batch(l), i({ success: !0, count: o.length });
+          return await a.DB.batch(d), c({ success: !0, count: o.length });
         }
         if (r.method === "DELETE") {
-          const e = await r.json().catch(() => ({})), o = n.searchParams.get("id") || e.id, c = e.ids || (o ? [o] : []);
-          if (c.length === 0) return h("id manquant.");
-          const l = c.map(() => "?").join(",");
-          return await a.DB.prepare(`DELETE FROM students WHERE id IN (${l})`).bind(...c).run(), i({ success: !0 });
+          const e = await r.json().catch(() => ({})), o = s.searchParams.get("id") || e.id, i = e.ids || (o ? [o] : []);
+          if (i.length === 0) return T("id manquant.");
+          const d = i.map(() => "?").join(",");
+          return await a.DB.prepare(`DELETE FROM students WHERE id IN (${d})`).bind(...i).run(), c({ success: !0 });
         }
       }
-      if (n.pathname === "/api/admin/overview" && r.method === "GET") {
-        const [t, e, o, c] = await Promise.all([
+      if (s.pathname === "/api/admin/overview" && r.method === "GET") {
+        const [t, e, o, i] = await Promise.all([
           a.DB.prepare("SELECT count(*) as count FROM school_info WHERE user_id NOT LIKE '00000000-%'").first(),
           a.DB.prepare("SELECT count(*) as count FROM students").first(),
           a.DB.prepare('SELECT * FROM platform_settings WHERE id = "global_config"').first(),
@@ -379,24 +433,27 @@ const M = {
              ORDER BY s.updated_at DESC`
           ).all()
         ]);
-        return i({
+        return c({
           success: !0,
           totalSchools: (t == null ? void 0 : t.count) || 0,
           totalStudents: (e == null ? void 0 : e.count) || 0,
           platformSettings: o,
-          schools: (c == null ? void 0 : c.results) || []
+          schools: (i == null ? void 0 : i.results) || []
         });
       }
-      if (n.pathname === "/api/admin/school" && r.method === "DELETE") {
-        const t = await r.json().catch(() => ({})), e = n.searchParams.get("userId") || t.userId;
-        return e ? (await a.DB.batch([
-          a.DB.prepare("DELETE FROM students WHERE user_id = ?").bind(e),
-          a.DB.prepare("DELETE FROM school_info WHERE user_id = ?").bind(e),
-          a.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(e),
-          a.DB.prepare("DELETE FROM users WHERE id = ?").bind(e)
-        ]), i({ success: !0 })) : h("userId manquant.");
+      if (s.pathname === "/api/admin/school" && r.method === "DELETE") {
+        const t = await B(r, a);
+        if (!t || t.role !== "admin")
+          return I("Accès administrateur requis.");
+        const e = await r.json().catch(() => ({})), o = s.searchParams.get("userId") || e.userId;
+        return o ? (await a.DB.batch([
+          a.DB.prepare("DELETE FROM students WHERE user_id = ?").bind(o),
+          a.DB.prepare("DELETE FROM school_info WHERE user_id = ?").bind(o),
+          a.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(o),
+          a.DB.prepare("DELETE FROM users WHERE id = ?").bind(o)
+        ]), c({ success: !0 })) : T("userId manquant.");
       }
-      if (n.pathname === "/api/platform-settings") {
+      if (s.pathname === "/api/platform-settings") {
         if (r.method === "GET") {
           const [t, e] = await Promise.all([
             a.DB.prepare('SELECT * FROM platform_settings WHERE id = "global_config"').first(),
@@ -408,7 +465,7 @@ const M = {
               o = typeof e.card_colors == "string" ? JSON.parse(e.card_colors) : e.card_colors;
             } catch {
             }
-          return i({
+          return c({
             success: !0,
             data: t ? { ...t, ...o } : o
           });
@@ -446,10 +503,10 @@ const M = {
                  card_colors = excluded.card_colors,
                  updated_at = datetime('now')`
             ).bind(e)
-          ]), i({ success: !0 });
+          ]), c({ success: !0 });
         }
       }
-      if (n.pathname === "/api/chat-messages") {
+      if (s.pathname === "/api/chat-messages") {
         if (await a.DB.prepare(
           `CREATE TABLE IF NOT EXISTS chat_messages (
             id TEXT PRIMARY KEY,
@@ -462,12 +519,12 @@ const M = {
             created_at TEXT NOT NULL
           )`
         ).run(), r.method === "GET") {
-          const t = n.searchParams.get("schoolId"), e = t ? await a.DB.prepare(
+          const t = s.searchParams.get("schoolId"), e = t ? await a.DB.prepare(
             "SELECT * FROM chat_messages WHERE school_id = ? ORDER BY created_at ASC"
           ).bind(t).all() : await a.DB.prepare(
             "SELECT * FROM chat_messages ORDER BY created_at ASC"
           ).all();
-          return i({ data: e.results || [] });
+          return c({ data: e.results || [] });
         }
         if (r.method === "POST") {
           const t = await r.json(), e = t.id || crypto.randomUUID(), o = t.createdAt || t.created_at || (/* @__PURE__ */ new Date()).toISOString();
@@ -483,98 +540,98 @@ const M = {
             t.attachmentUrl || t.attachment_url || "",
             t.isRead ? 1 : 0,
             o
-          ).run(), i({ success: !0, id: e, created_at: o });
+          ).run(), c({ success: !0, id: e, created_at: o });
         }
       }
-      if (n.pathname === "/api/payment-webhook" && r.method === "POST") {
+      if (s.pathname === "/api/payment-webhook" && r.method === "POST") {
         const t = await r.text();
         let e = {};
         try {
           e = t ? JSON.parse(t) : {};
         } catch {
-          return h("Payload JSON invalide.");
+          return T("Payload JSON invalide.");
         }
         const o = a.SASPAY_WEBHOOK_SECRET;
         if (o && String(o).trim() !== "") {
-          const u = r.headers.get("x-webhook-signature") || "", g = r.headers.get("x-webhook-timestamp") || "";
-          if (u && g) {
-            const O = Math.floor(Date.now() / 1e3);
-            if (Math.abs(O - Number(g)) > 300)
-              return i({ ok: !1, error: "Horodatage webhook expiré" }, 401);
-            const I = await crypto.subtle.importKey(
-              "raw",
-              new TextEncoder().encode(String(o).trim()),
-              { name: "HMAC", hash: "SHA-256" },
-              !1,
-              ["sign"]
-            ), U = await crypto.subtle.sign(
-              "HMAC",
-              I,
-              new TextEncoder().encode(`${g}.${t}`)
-            );
-            if (Array.from(new Uint8Array(U)).map((H) => H.toString(16).padStart(2, "0")).join("") !== u.toLowerCase())
-              return i({ ok: !1, error: "Signature webhook SasPay invalide" }, 401);
-          }
+          const m = r.headers.get("x-webhook-signature") || "", D = r.headers.get("x-webhook-timestamp") || "";
+          if (!m || !D)
+            return c({ ok: !1, error: "Signature ou horodatage webhook manquant" }, 401);
+          const N = Math.floor(Date.now() / 1e3);
+          if (Math.abs(N - Number(D)) > 300)
+            return c({ ok: !1, error: "Horodatage webhook expiré" }, 401);
+          const A = await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(String(o).trim()),
+            { name: "HMAC", hash: "SHA-256" },
+            !1,
+            ["sign"]
+          ), H = await crypto.subtle.sign(
+            "HMAC",
+            A,
+            new TextEncoder().encode(`${D}.${t}`)
+          );
+          if (Array.from(new Uint8Array(H)).map((F) => F.toString(16).padStart(2, "0")).join("") !== m.toLowerCase())
+            return c({ ok: !1, error: "Signature webhook SasPay invalide" }, 401);
         }
-        const c = String(
-          e.status || ((E = e.data) == null ? void 0 : E.status) || e.event || ""
+        const i = String(
+          e.status || ((l = e.data) == null ? void 0 : l.status) || e.event || ""
         ).toLowerCase();
-        if (!(e.event === "transaction.success" || c.includes("success") || c.includes("approved") || c.includes("accepted") || c.includes("completed")))
-          return i({ ok: !0, message: "Notification reçue (statut non final)" });
-        const s = ((b = e.data) == null ? void 0 : b.metadata) || e.metadata || {};
-        let d = n.searchParams.get("school_id") || s.school_id || s.schoolId || e.school_id || "";
-        const _ = s.email || ((D = e.data) == null ? void 0 : D.customer_email) || ((N = e.customer) == null ? void 0 : N.email) || e.email || "";
-        if (!d && _) {
-          const u = await a.DB.prepare(
+        if (!(e.event === "transaction.success" || i.includes("success") || i.includes("approved") || i.includes("accepted") || i.includes("completed")))
+          return c({ ok: !0, message: "Notification reçue (statut non final)" });
+        const n = ((p = e.data) == null ? void 0 : p.metadata) || e.metadata || {};
+        let u = s.searchParams.get("school_id") || n.school_id || n.schoolId || e.school_id || "";
+        const g = n.email || ((E = e.data) == null ? void 0 : E.customer_email) || ((w = e.customer) == null ? void 0 : w.email) || e.email || "";
+        if (!u && g) {
+          const m = await a.DB.prepare(
             "SELECT id FROM users WHERE lower(email) = lower(?) LIMIT 1"
-          ).bind(String(_).trim()).first();
-          u != null && u.id && (d = u.id);
+          ).bind(String(g).trim()).first();
+          m != null && m.id && (u = m.id);
         }
-        const p = s.school_name || ((x = e.data) == null ? void 0 : x.customer_name) || ((R = e.customer) == null ? void 0 : R.name) || "";
-        if (!d && p) {
-          const u = await a.DB.prepare(
+        const h = n.school_name || ((S = e.data) == null ? void 0 : S.customer_name) || ((R = e.customer) == null ? void 0 : R.name) || "";
+        if (!u && h) {
+          const m = await a.DB.prepare(
             "SELECT user_id FROM school_info WHERE lower(name) = lower(?) LIMIT 1"
-          ).bind(String(p).trim()).first();
-          u != null && u.user_id && (d = u.user_id);
+          ).bind(String(h).trim()).first();
+          m != null && m.user_id && (u = m.user_id);
         }
-        if (!d)
-          return i(
+        if (!u)
+          return c(
             { ok: !1, error: "school_id ou email introuvable dans le webhook" },
             400
           );
         const y = Math.max(
           1,
-          parseInt(String(s.duration_days || n.searchParams.get("duration_days") || 365), 10) || 365
-        ), f = new Date(Date.now() + y * 24 * 60 * 60 * 1e3).toISOString(), m = await a.DB.prepare(
+          parseInt(String(n.duration_days || s.searchParams.get("duration_days") || 365), 10) || 365
+        ), f = new Date(Date.now() + y * 24 * 60 * 60 * 1e3).toISOString(), _ = await a.DB.prepare(
           "SELECT card_colors FROM school_info WHERE user_id = ?"
-        ).bind(d).first();
-        let T = {};
+        ).bind(u).first();
+        let x = {};
         try {
-          T = typeof (m == null ? void 0 : m.card_colors) == "string" ? JSON.parse(m.card_colors) : (m == null ? void 0 : m.card_colors) || {};
+          x = typeof (_ == null ? void 0 : _.card_colors) == "string" ? JSON.parse(_.card_colors) : (_ == null ? void 0 : _.card_colors) || {};
         } catch {
-          T = {};
+          x = {};
         }
-        const S = JSON.stringify({
-          ...T,
+        const b = JSON.stringify({
+          ...x,
           subscriptionPlan: "pro",
           subscriptionExpiresAt: f,
           isSuspended: !1
         });
         return await a.DB.prepare(
           "UPDATE school_info SET card_colors = ?, updated_at = datetime('now') WHERE user_id = ?"
-        ).bind(S, d).run(), i({
+        ).bind(b, u).run(), c({
           ok: !0,
           message: "Compte PRO activé dans Cloudflare D1",
-          school_id: d,
+          school_id: u,
           expires_at: f
         });
       }
-      return i({ error: "Endpoint introuvable" }, 404);
+      return c({ error: "Endpoint introuvable" }, 404);
     } catch (t) {
-      return console.error("Erreur Worker:", t), i({ error: t.message || "Erreur interne du serveur" }, 500);
+      return console.error("Erreur Worker:", t), c({ error: t.message || "Erreur interne du serveur" }, 500);
     }
   }
 };
 export {
-  M as default
+  z as default
 };
