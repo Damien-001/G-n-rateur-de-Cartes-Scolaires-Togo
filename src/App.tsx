@@ -36,8 +36,7 @@ import {
   Archive,
   ClipboardList
 } from 'lucide-react';
-import {
-  ChevronDown, Student, SchoolInfo, DEFAULT_SCHOOL_INFO, DEFAULT_CARD_COLORS, COLOR_PRESETS, CardColors, getSchoolTrialInfo, computeDefaultTrialExpiresAt } from './types';
+import { Student, SchoolInfo, DEFAULT_SCHOOL_INFO, DEFAULT_CARD_COLORS, COLOR_PRESETS, CardColors, getSchoolTrialInfo, computeDefaultTrialExpiresAt } from './types';
 import { Session, logout } from './lib/auth';
 import { fetchStudents, upsertStudent, deleteStudent, deleteStudents, fetchSchoolInfo, saveSchoolInfo, insertStudents, smartReconcileStudents, syncOfflineQueue, saveAdminLog, registerSchoolRecord, isValidUuid, ensureLiveChatBus, subscribeToSchoolSync, broadcastSchoolSync } from './lib/db';
 import { setStoredSchoolInfo, getStoredSchoolInfo, getStoredStudents, isAppOnline } from './lib/offlineStorage';
