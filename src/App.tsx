@@ -176,6 +176,7 @@ export default function App({ session, onLogout }: AppProps) {
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [printClassFilter, setPrintClassFilter] = useState<string>('all');
   const [studentClassFilter, setStudentClassFilter] = useState<string>('all');
+  const [isClassDropdownOpen, setIsClassDropdownOpen] = useState<boolean>(false);
   const [studentViewMode, setStudentViewMode] = useState<'cards' | 'classes'>('cards');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [importTargetClass, setImportTargetClass] = useState<string | undefined>(undefined);
@@ -2507,23 +2508,78 @@ export default function App({ session, onLogout }: AppProps) {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/80 p-2 rounded-2xl border border-slate-200/80 shadow-2xs">
                     {/* Left: Class Dropdown & New Class Button */}
                     <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <div className="relative flex-1 sm:flex-initial sm:min-w-[240px]">
-                        <GraduationCap className="w-4 h-4 text-emerald-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <select
-                          value={studentClassFilter}
-                          onChange={(e) => setStudentClassFilter(e.target.value)}
-                          className="w-full pl-9 pr-8 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none cursor-pointer transition-all"
+                      <div className="relative flex-1 sm:flex-initial sm:min-w-[250px]">
+                        <button
+                          type="button"
+                          onClick={() => setIsClassDropdownOpen(prev => !prev)}
+                          className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-emerald-300 shadow-2xs transition-all cursor-pointer"
                         >
-                          <option value="all">Toutes les classes ({students.length})</option>
-                          {allClasses.map(cls => {
-                            const count = students.filter(s => s.className === cls).length;
-                            return (
-                              <option key={cls} value={cls}>
-                                {cls} ({count})
-                              </option>
-                            );
-                          })}
-                        </select>
+                          <span className="flex items-center gap-2 truncate">
+                            <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="truncate">
+                              {studentClassFilter === 'all' ? 'Toutes les classes' : studentClassFilter}
+                            </span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-black shrink-0">
+                              {studentClassFilter === 'all'
+                                ? students.length
+                                : students.filter(s => s.className === studentClassFilter).length}
+                            </span>
+                          </span>
+                          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform shrink-0 ${isClassDropdownOpen ? 'rotate-180' : ''}`} />
+                        </button>
+
+                        {isClassDropdownOpen && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-30"
+                              onClick={() => setIsClassDropdownOpen(false)}
+                            />
+                            <div className="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-xl z-40 p-1.5 space-y-0.5 animate-fadeIn">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setStudentClassFilter('all');
+                                  setIsClassDropdownOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${studentClassFilter === 'all'
+                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                    : 'text-slate-700 hover:bg-slate-100'
+                                  }`}
+                              >
+                                <span>Toutes les classes</span>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${studentClassFilter === 'all' ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                                  {students.length}
+                                </span>
+                              </button>
+                              {allClasses.map(cls => {
+                                const count = students.filter(s => s.className === cls).length;
+                                const isActive = studentClassFilter === cls;
+                                return (
+                                  <button
+                                    key={cls}
+                                    type="button"
+                                    onClick={() => {
+                                      setStudentClassFilter(cls);
+                                      setIsClassDropdownOpen(false);
+                                    }}
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive
+                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                        : 'text-slate-700 hover:bg-slate-100'
+                                      }`}
+                                  >
+                                    <span className="flex items-center gap-2 truncate">
+                                      <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                                      <span className="truncate">{cls}</span>
+                                    </span>
+                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-black shrink-0 ${isActive ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                                      {count}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </>
+                        )}
                       </div>
                       <button
                         onClick={() => handleOpenImportModal()}
