@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Papa from 'papaparse';
 import {
+  ChevronDown,
   Trash2,
   Search,
   GraduationCap,
@@ -35,24 +36,42 @@ import {
   Archive,
   ClipboardList
 } from 'lucide-react';
-import { Student, SchoolInfo, DEFAULT_SCHOOL_INFO, DEFAULT_CARD_COLORS, COLOR_PRESETS, CardColors, getSchoolTrialInfo, computeDefaultTrialExpiresAt } from './types';
-import { Session, logout } from './lib/auth';
-import { fetchStudents, upsertStudent, deleteStudent, deleteStudents, fetchSchoolInfo, saveSchoolInfo, insertStudents, smartReconcileStudents, syncOfflineQueue, saveAdminLog, registerSchoolRecord, isValidUuid, ensureLiveChatBus, subscribeToSchoolSync, broadcastSchoolSync } from './lib/db';
-import { setStoredSchoolInfo, getStoredSchoolInfo, getStoredStudents, isAppOnline } from './lib/offlineStorage';
-import { recordPageView } from './lib/analytics';
-import { formatDateDisplay } from './lib/utils';
-import { startInactivityTimer, stopInactivityTimer } from './lib/inactivity';
-import { ClassDirectoryView } from './components/ClassDirectoryView';
-import { ImportExport } from './components/ImportExport';
-import { IDCard } from './components/IDCard';
-import { IDCardBack } from './components/IDCardBack';
-import { SchoolSettings } from './components/SchoolSettings';
-import { SchoolConfigSidebar } from './components/SchoolConfigSidebar';
-import { StudentCardItem } from './components/StudentCardItem';
-import { OfflineStatusBanner } from './components/OfflineStatusBanner';
-import { SchoolChatDrawer } from './components/SchoolChatDrawer';
-import { CardVerificationModal } from './components/CardVerificationModal';
-import { AttendanceSheet } from './components/AttendanceSheet';
+import {
+  ChevronDown, Student, SchoolInfo, DEFAULT_SCHOOL_INFO, DEFAULT_CARD_COLORS, COLOR_PRESETS, CardColors, getSchoolTrialInfo, computeDefaultTrialExpiresAt } from './types';
+import {
+  ChevronDown, Session, logout } from './lib/auth';
+import {
+  ChevronDown, fetchStudents, upsertStudent, deleteStudent, deleteStudents, fetchSchoolInfo, saveSchoolInfo, insertStudents, smartReconcileStudents, syncOfflineQueue, saveAdminLog, registerSchoolRecord, isValidUuid, ensureLiveChatBus, subscribeToSchoolSync, broadcastSchoolSync } from './lib/db';
+import {
+  ChevronDown, setStoredSchoolInfo, getStoredSchoolInfo, getStoredStudents, isAppOnline } from './lib/offlineStorage';
+import {
+  ChevronDown, recordPageView } from './lib/analytics';
+import {
+  ChevronDown, formatDateDisplay } from './lib/utils';
+import {
+  ChevronDown, startInactivityTimer, stopInactivityTimer } from './lib/inactivity';
+import {
+  ChevronDown, ClassDirectoryView } from './components/ClassDirectoryView';
+import {
+  ChevronDown, ImportExport } from './components/ImportExport';
+import {
+  ChevronDown, IDCard } from './components/IDCard';
+import {
+  ChevronDown, IDCardBack } from './components/IDCardBack';
+import {
+  ChevronDown, SchoolSettings } from './components/SchoolSettings';
+import {
+  ChevronDown, SchoolConfigSidebar } from './components/SchoolConfigSidebar';
+import {
+  ChevronDown, StudentCardItem } from './components/StudentCardItem';
+import {
+  ChevronDown, OfflineStatusBanner } from './components/OfflineStatusBanner';
+import {
+  ChevronDown, SchoolChatDrawer } from './components/SchoolChatDrawer';
+import {
+  ChevronDown, CardVerificationModal } from './components/CardVerificationModal';
+import {
+  ChevronDown, AttendanceSheet } from './components/AttendanceSheet';
 
 // Code-splitting via React.lazy pour les vues volumineuses
 const StudentForm = React.lazy(() => import('./components/StudentForm').then(m => ({ default: m.StudentForm })));
