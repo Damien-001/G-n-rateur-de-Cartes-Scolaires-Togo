@@ -2505,38 +2505,26 @@ export default function App({ session, onLogout }: AppProps) {
 
                   {/* Class Quick-Navigation Tabs & Actions Toolbar */}
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/80 p-2 rounded-2xl border border-slate-200/80 shadow-2xs">
-                    {/* Left: Scrollable Class Pills */}
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none flex-1 min-w-0">
-                      <button
-                        onClick={() => setStudentClassFilter('all')}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${studentClassFilter === 'all'
-                            ? 'bg-emerald-600 text-white shadow-sm font-black'
-                            : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                      >
-                        Toutes les classes ({students.length})
-                      </button>
-                      {allClasses.map(cls => {
-                        const count = students.filter(s => s.className === cls).length;
-                        const isActive = studentClassFilter === cls;
-                        return (
-                          <button
-                            key={cls}
-                            onClick={() => setStudentClassFilter(cls)}
-                            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${isActive
-                                ? 'bg-emerald-600 text-white shadow-sm font-black'
-                                : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}
-                          >
-                            <GraduationCap className="w-3.5 h-3.5 opacity-70" />
-                            <span>{cls}</span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${isActive ? 'bg-emerald-700/60 text-white' : 'bg-slate-100 text-slate-600'
-                              }`}>
-                              {count}
-                            </span>
-                          </button>
-                        );
-                      })}
+                    {/* Left: Class Dropdown & New Class Button */}
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <div className="relative flex-1 sm:flex-initial sm:min-w-[240px]">
+                        <GraduationCap className="w-4 h-4 text-emerald-700 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <select
+                          value={studentClassFilter}
+                          onChange={(e) => setStudentClassFilter(e.target.value)}
+                          className="w-full pl-9 pr-8 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none cursor-pointer transition-all"
+                        >
+                          <option value="all">Toutes les classes ({students.length})</option>
+                          {allClasses.map(cls => {
+                            const count = students.filter(s => s.className === cls).length;
+                            return (
+                              <option key={cls} value={cls}>
+                                {cls} ({count})
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
                       <button
                         onClick={() => handleOpenImportModal()}
                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-850 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all shrink-0 cursor-pointer"
