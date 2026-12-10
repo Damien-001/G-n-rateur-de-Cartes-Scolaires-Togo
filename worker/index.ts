@@ -620,6 +620,17 @@ export default {
 
       // ─── 7b. CHAT MESSAGES (Support) ──────────────────────────────
       if (url.pathname === '/api/chat-messages') {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser) return unauthorized();
+        if (req.method === 'GET') {
+          const reqSchoolId = url.searchParams.get('schoolId');
+          if (reqSchoolId && reqSchoolId !== authUser.id && authUser.role !== 'admin') {
+            return unauthorized('Accès refusé à cette discussion.');
+          }
+          if (!reqSchoolId && authUser.role !== 'admin') {
+            return unauthorized('Accès administrateur requis.');
+          }
+        }
         await env.DB.prepare(
           `CREATE TABLE IF NOT EXISTS chat_messages (
             id TEXT PRIMARY KEY,
