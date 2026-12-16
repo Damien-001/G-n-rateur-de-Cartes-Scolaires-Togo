@@ -383,6 +383,16 @@ export default function App({ session, onLogout }: AppProps) {
     });
 
     try {
+      // Pour les gros lots (> 2 pages), utiliser l'impression PDF vectorielle native (instantanée, sans gel)
+      if (pages.length > 2) {
+        setIsExportingPDF(false);
+        setPdfProgress(null);
+        setTimeout(() => {
+          window.print();
+        }, 100);
+        return;
+      }
+
       // Chargement dynamique des bibliothèques PDF & Canvas
       const [{ jsPDF }, { default: html2canvas }] = await Promise.all([
         import('jspdf'),
