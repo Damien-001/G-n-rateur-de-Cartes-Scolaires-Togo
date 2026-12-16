@@ -391,7 +391,7 @@ export default function App({ session, onLogout }: AppProps) {
 
       const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
       // 1.2 sur mobile (ultra-rapide, 3x moins de calculs et de mémoire), 1.6 sur desktop
-      const renderScale = isMobileDevice ? 1.2 : 1.6;
+      const renderScale = isMobileDevice ? 1.15 : 1.35;
 
       // A4 en mm: 210 × 297
       const pdf = new jsPDF({ 
@@ -414,7 +414,7 @@ export default function App({ session, onLogout }: AppProps) {
           allowTaint: false,
           backgroundColor: '#ffffff',
           logging: false,
-          imageTimeout: 2500,
+          imageTimeout: 800,
           removeContainer: true,
         });
 
