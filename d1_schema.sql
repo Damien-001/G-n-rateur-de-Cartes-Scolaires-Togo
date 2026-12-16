@@ -90,3 +90,20 @@ CREATE TABLE IF NOT EXISTS platform_settings (
 -- Insertion de la configuration initiale si non existante
 INSERT OR IGNORE INTO platform_settings (id, tmoney_number, flooz_number, annual_price_cfa)
 VALUES ('global_config', '+228 91 30 21 38', '+228 99 00 00 00', 30000);
+
+-- 6. TABLE : license_keys (Clés de licence PRO pré-générées ou assignées)
+CREATE TABLE IF NOT EXISTS license_keys (
+  id TEXT PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  duration_months INTEGER NOT NULL DEFAULT 12,
+  is_used INTEGER NOT NULL DEFAULT 0,
+  is_suspended INTEGER NOT NULL DEFAULT 0,
+  used_by_school_id TEXT,
+  used_by_school_name TEXT,
+  used_at TEXT,
+  assigned_school_id TEXT,
+  assigned_school_name TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_license_keys_code ON license_keys(code);

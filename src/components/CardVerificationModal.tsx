@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, 
   Search, 
@@ -16,6 +16,7 @@ import {
 import { Student, SchoolInfo } from '../types';
 import { formatDateDisplay } from '../lib/utils';
 import { QRGenerator } from './QRGenerator';
+import { CLOUDFLARE_API_URL } from '../lib/cloudflareClient';
 
 interface CardVerificationModalProps {
   isOpen: boolean;
@@ -32,8 +33,7 @@ export const CardVerificationModal: React.FC<CardVerificationModalProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-
-  if (!isOpen) return null;
+  const [cloudVerified, setCloudVerified] = useState<{ status: 'idle' | 'loading' | 'valid' | 'invalid'; schoolName?: string }>({ status: 'idle' });
 
   const results = searchQuery.trim()
     ? students.filter(s =>
@@ -43,6 +43,31 @@ export const CardVerificationModal: React.FC<CardVerificationModalProps> = ({
     : [];
 
   const verifiedStudent = selectedStudent || (results.length === 1 ? results[0] : null);
+
+  useEffect(() => {
+    if (!isOpen || !verifiedStudent?.matricule) {
+      setCloudVerified({ status: 'idle' });
+      return;
+    }
+    let cancelled = false;
+    setCloudVerified({ status: 'loading' });
+    fetch(`${CLOUDFLARE_API_URL}/api/verify-card?matricule=${encodeURIComponent(verifiedStudent.matricule)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled) return;
+        if (data?.valid) {
+          setCloudVerified({ status: 'valid', schoolName: data.card?.schoolName });
+        } else {
+          setCloudVerified({ status: 'invalid' });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCloudVerified({ status: 'idle' });
+      });
+    return () => { cancelled = true; };
+  }, [isOpen, verifiedStudent?.matricule]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
@@ -195,8 +220,18 @@ export const CardVerificationModal: React.FC<CardVerificationModalProps> = ({
               {/* QR Code Mirror preview */}
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-black text-slate-800">Signature Numérique Intégrée</p>
-                  <p className="text-[11px] text-slate-500">Données inviolables conformes aux normes scolaires nationales.</p>
+                  <p className="text-xs font-black text-slate-800">
+                    {cloudVerified.status === 'valid'
+                      ? 'Certifié en ligne (Cloudflare D1)'
+                      : cloudVerified.status === 'invalid'
+                        ? 'Non enregistré sur le serveur'
+                        : 'Vérification locale'}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {cloudVerified.status === 'valid'
+                      ? `Authenticité confirmée par la base nationale${cloudVerified.schoolName ? ` (${cloudVerified.schoolName})` : ''}.`
+                      : 'Données conformes aux normes scolaires nationales.'}
+                  </p>
                 </div>
                 <div className="p-1 bg-white rounded-xl border border-slate-200 shadow-sm">
                   <QRGenerator value={`MEPST-TG|${verifiedStudent.matricule}|${verifiedStudent.lastName}|${verifiedStudent.firstName}|${verifiedStudent.className}|${schoolInfo.name}`} size={56} />

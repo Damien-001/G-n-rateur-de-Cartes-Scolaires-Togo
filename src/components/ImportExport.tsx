@@ -82,18 +82,24 @@ export const ImportExport: React.FC<ImportExportProps> = ({
       return;
     }
 
+    // Protection contre l'injection de formules CSV (CWE-1236) dans Excel/LibreOffice
+    const sanitizeCsvCell = (val: unknown): string => {
+      const str = String(val ?? '');
+      return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    };
+
     const dataToExport = studentsToExport.map(s => ({
-      nom: s.lastName,
-      prenom: s.firstName,
-      sexe: s.gender || '',
-      matricule: s.matricule,
-      classe: s.className,
-      annee_scolaire: s.schoolYear || '2025-2026',
-      date_naissance: formatDateDisplay(s.birthDate),
-      lieu_naissance: s.birthPlace || '',
-      centre_examen: s.examCenter || '',
-      photo_url: s.photoUrl || '',
-      date_expiration: formatDateDisplay(s.expirationDate),
+      nom: sanitizeCsvCell(s.lastName),
+      prenom: sanitizeCsvCell(s.firstName),
+      sexe: sanitizeCsvCell(s.gender || ''),
+      matricule: sanitizeCsvCell(s.matricule),
+      classe: sanitizeCsvCell(s.className),
+      annee_scolaire: sanitizeCsvCell(s.schoolYear || '2025-2026'),
+      date_naissance: sanitizeCsvCell(formatDateDisplay(s.birthDate)),
+      lieu_naissance: sanitizeCsvCell(s.birthPlace || ''),
+      centre_examen: sanitizeCsvCell(s.examCenter || ''),
+      photo_url: sanitizeCsvCell(s.photoUrl || ''),
+      date_expiration: sanitizeCsvCell(formatDateDisplay(s.expirationDate)),
     }));
 
     const csv = Papa.unparse(dataToExport, {

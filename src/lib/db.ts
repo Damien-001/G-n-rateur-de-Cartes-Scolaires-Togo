@@ -732,8 +732,18 @@ export async function syncOfflineQueue(userId: string): Promise<{ synced: number
       synced++;
     } catch (err: any) {
       console.error(`❌ Échec synchro action ${action.id}:`, err);
-      // Supprimer l'action si l'erreur est syntaxique/irrécupérable (ex: UUID invalide) pour stopper les boucles
-      if (err?.message?.includes('invalid input syntax for type uuid') || err?.code === '22P02') {
+      const msg = String(err?.message || '');
+      // Purger les actions rejetées définitivement (erreurs 4xx, quota, accès refusé, syntaxe) pour éviter une boucle infinie
+      const isPermanentError =
+        msg.includes('HTTP 400') ||
+        msg.includes('HTTP 401') ||
+        msg.includes('HTTP 403') ||
+        msg.includes('HTTP 404') ||
+        msg.includes('Quota') ||
+        msg.includes('Accès refusé') ||
+        msg.includes('invalid input syntax for type uuid') ||
+        err?.code === '22P02';
+      if (isPermanentError) {
         removeSyncAction(userId, action.id);
       }
       failed++;
@@ -2433,72 +2443,49 @@ export async function purgeOrphanLicenseKeys(): Promise<{ removedCount: number }
   }
 }
 
-/** Redeem a license key with cloud verification and subscription update */
+/** Redeem a license key with atomic server verification and subscription update */
 export async function redeemLicenseKey(code: string, schoolUserId: string, schoolName: string): Promise<{ success: boolean; message: string }> {
   if (!code || !code.trim()) {
     return { success: false, message: 'Veuillez saisir un code de clé de licence valide.' };
   }
 
-  const normalizedInput = normalizeLicenseCode(code);
-  const keys = await fetchAllLicenseKeys();
-  const foundKey = keys.find(k => normalizeLicenseCode(k.code) === normalizedInput);
+  // Vérification et activation atomique côté Cloudflare Worker / D1
+  if (isAppOnline() && isValidUuid(schoolUserId)) {
+    try {
+      const res = await cfFetch('/api/licenses/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code: code.trim(), schoolName }),
+      });
 
-  if (!foundKey) {
-    return { success: false, message: 'Clé de licence invalide ou inexistante. Veuillez vérifier les caractères saisis.' };
+      if (res?.success) {
+        const currentSchool = getStoredSchoolInfo(schoolUserId);
+        if (currentSchool) {
+          setStoredSchoolInfo(schoolUserId, {
+            ...currentSchool,
+            subscriptionPlan: 'pro',
+            subscriptionExpiresAt: res.expiresAt,
+          });
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('cardschool_school_registered', { detail: { userId: schoolUserId, subscriptionPlan: 'pro', subscriptionExpiresAt: res.expiresAt } }));
+          window.dispatchEvent(new CustomEvent('cardschool_subscription_updated', { detail: { userId: schoolUserId, plan: 'pro', expiresAt: res.expiresAt, schoolName } }));
+        }
+        return {
+          success: true,
+          message: res.message || `Votre abonnement PRO a été activé jusqu'au ${res.expiresAt}.`,
+        };
+      }
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err?.message || 'Clé de licence invalide, déjà utilisée ou suspendue.',
+      };
+    }
   }
-  if (foundKey.isSuspended) {
-    return { success: false, message: 'Cette clé de licence a été suspendue ou désactivée par l\'administration. Veuillez contacter le support technique.' };
-  }
-  if (foundKey.isUsed) {
-    const usedDate = foundKey.usedAt ? new Date(foundKey.usedAt).toLocaleDateString('fr-FR') : '';
-    return { success: false, message: `Cette clé a déjà été activée${usedDate ? ` le ${usedDate}` : ''} par ${foundKey.usedBySchoolName || 'un autre établissement'}.` };
-  }
-
-  const duration = foundKey.durationMonths || 12;
-  const currentSchool = getStoredSchoolInfo(schoolUserId);
-  const expiresAtStr = calculateExtendedExpirationDate(currentSchool?.subscriptionExpiresAt, duration);
-
-  const updated = await updateSchoolSubscription(schoolUserId, 'pro', expiresAtStr, schoolName);
-  if (!updated) {
-    return { success: false, message: "Erreur lors de l'activation de la licence sur votre compte dans la base de données. Veuillez réessayer." };
-  }
-
-  foundKey.isUsed = true;
-  foundKey.usedBySchoolId = schoolUserId;
-  foundKey.usedBySchoolName = schoolName;
-  foundKey.usedAt = new Date().toISOString();
-
-  // Direct update to dedicated table
-  try {
-    await supabase
-      .from('license_keys')
-      .update({
-        is_used: true,
-        used_by_school_id: schoolUserId,
-        used_by_school_name: schoolName,
-        used_at: foundKey.usedAt
-      })
-      .eq('code', foundKey.code);
-  } catch { }
-
-  await saveAllLicenseKeys(keys);
-
-  await saveAdminLog(
-    schoolUserId,
-    'Licence PRO Activée',
-    `Clé ${foundKey.code} activée avec succès pour l'établissement "${schoolName}" (Expire le ${expiresAtStr})`,
-    schoolName
-  );
-
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('cardschool_school_registered', { detail: { userId: schoolUserId, subscriptionPlan: 'pro', subscriptionExpiresAt: expiresAtStr } }));
-    window.dispatchEvent(new CustomEvent('cardschool_subscription_updated', { detail: { userId: schoolUserId, plan: 'pro', expiresAt: expiresAtStr, schoolName } }));
-  }
-  broadcastSchoolStatusLive({ userId: schoolUserId, plan: 'pro', expiresAt: expiresAtStr, schoolName, timestamp: foundKey.usedAt });
 
   return {
-    success: true,
-    message: `Félicitations ! Votre abonnement PRO (${duration} mois) a été activé avec succès jusqu'au ${expiresAtStr}.`
+    success: false,
+    message: 'Une connexion internet est requise pour valider et activer une clé de licence.',
   };
 }
 

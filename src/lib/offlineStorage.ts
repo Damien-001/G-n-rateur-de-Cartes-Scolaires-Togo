@@ -127,7 +127,14 @@ export function enqueueSyncAction(userId: string, action: Omit<SyncAction, 'id' 
   }
 
   try {
-    const queue = getSyncQueue(userId);
+    let queue = getSyncQueue(userId);
+    // Dédupliquer les mises à jour en attente pour éviter de saturer localStorage
+    if (action.type === 'save_school_info') {
+      queue = queue.filter(a => a.type !== 'save_school_info');
+    } else if (action.type === 'upsert_student' && action.payload?.id) {
+      queue = queue.filter(a => !(a.type === 'upsert_student' && a.payload?.id === action.payload.id));
+    }
+
     const item: SyncAction = {
       ...action,
       id: `sync_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
@@ -136,8 +143,11 @@ export function enqueueSyncAction(userId: string, action: Omit<SyncAction, 'id' 
     queue.push(item);
     localStorage.setItem(`${STORAGE_KEYS.SYNC_QUEUE_PREFIX}${userId}`, JSON.stringify(queue));
     console.log(`📥 Action mise en file d'attente hors-ligne: ${action.type}`);
-  } catch (e) {
+  } catch (e: any) {
     console.error('Erreur ajout action dans file de sync:', e);
+    if (typeof window !== 'undefined' && (e?.name === 'QuotaExceededError' || e?.code === 22)) {
+      window.dispatchEvent(new CustomEvent('cardschool_storage_quota_exceeded'));
+    }
   }
 }
 

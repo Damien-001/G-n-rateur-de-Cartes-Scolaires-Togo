@@ -229,6 +229,10 @@ export async function logout(): Promise<void> {
   }
   setAuthToken(null);
   setCachedSession(null);
+  try {
+    localStorage.removeItem('cardschool_chat_messages');
+    localStorage.removeItem('cartes_togo_chat_messages');
+  } catch { }
 }
 
 /** Écoute les changements de session */

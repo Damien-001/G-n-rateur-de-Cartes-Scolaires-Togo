@@ -34,6 +34,65 @@ function unauthorized(message = 'Non autorisé') {
   return json({ error: message, success: false }, 401);
 }
 
+function forbidden(message = 'Accès interdit') {
+  return json({ error: message, success: false }, 403);
+}
+
+async function checkSchoolStudentQuota(
+  env: Env,
+  userId: string,
+  additionalCount: number
+): Promise<{ allowed: boolean; reason?: string }> {
+  const schoolRow: any = await env.DB.prepare(
+    'SELECT card_colors FROM school_info WHERE user_id = ?'
+  ).bind(userId).first();
+
+  let colors: Record<string, any> = {};
+  try {
+    colors = typeof schoolRow?.card_colors === 'string'
+      ? JSON.parse(schoolRow.card_colors)
+      : (schoolRow?.card_colors || {});
+  } catch {
+    colors = {};
+  }
+
+  if (colors.isSuspended === true) {
+    return { allowed: false, reason: 'Compte suspendu. Veuillez contacter le support.' };
+  }
+
+  const now = new Date();
+  const isProPlan = colors.subscriptionPlan === 'pro';
+  const subExp = colors.subscriptionExpiresAt ? new Date(colors.subscriptionExpiresAt) : null;
+  const isEffectivePro = isProPlan && (!subExp || isNaN(subExp.getTime()) || subExp >= now);
+
+  if (isEffectivePro) {
+    return { allowed: true };
+  }
+
+  if (colors.trialExpiresAt) {
+    const trialExp = new Date(`${String(colors.trialExpiresAt).split('T')[0]}T23:59:59Z`);
+    if (!isNaN(trialExp.getTime()) && now > trialExp) {
+      return { allowed: false, reason: "Période d'essai gratuit expirée. Passez au Plan PRO." };
+    }
+  }
+
+  if (additionalCount > 0) {
+    const quota = Number(colors.customQuota) > 0 ? Number(colors.customQuota) : 15;
+    const countRow: any = await env.DB.prepare(
+      'SELECT count(*) as count FROM students WHERE user_id = ?'
+    ).bind(userId).first();
+    const currentCount = Number(countRow?.count || 0);
+    if (currentCount + additionalCount > quota) {
+      return {
+        allowed: false,
+        reason: `Quota gratuit atteint (${currentCount}/${quota} élèves). Passez au Plan PRO.`,
+      };
+    }
+  }
+
+  return { allowed: true };
+}
+
 /**
  * Récupère l'utilisateur associé au Bearer token
  */
@@ -442,6 +501,16 @@ export default {
 
           const studentId = student.id && student.id.length > 10 ? student.id : generateId();
 
+          if (authUser.role !== 'admin') {
+            const existingStudent = await env.DB.prepare(
+              'SELECT id FROM students WHERE id = ? AND user_id = ?'
+            ).bind(studentId, uId).first();
+            const quotaCheck = await checkSchoolStudentQuota(env, uId, existingStudent ? 0 : 1);
+            if (!quotaCheck.allowed) {
+              return forbidden(quotaCheck.reason);
+            }
+          }
+
           await env.DB.prepare(
             `INSERT INTO students (id, user_id, first_name, last_name, matricule, class_name, school_year, birth_date, birth_place, exam_center, photo_url, expiration_date, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -486,6 +555,13 @@ export default {
           }
           const uId = authUser.role === 'admin' && requestedUid ? requestedUid : authUser.id;
           if (!list || !Array.isArray(list)) return badRequest('Données invalides.');
+
+          if (authUser.role !== 'admin') {
+            const quotaCheck = await checkSchoolStudentQuota(env, uId, list.length);
+            if (!quotaCheck.allowed) {
+              return forbidden(quotaCheck.reason);
+            }
+          }
 
           const statements = list.map(student => {
             const studentId = student.id && student.id.length > 10 && !student.id.startsWith('local_')
@@ -702,6 +778,19 @@ export default {
             : authUser.id;
           if (!targetSchoolId) return badRequest('schoolId manquant.');
           const enforcedSender = authUser.role === 'admin' ? 'admin' : 'school';
+          const textVal = String(body.text || '');
+          const attachmentVal = String(body.attachmentUrl || body.attachment_url || '').trim();
+
+          if (textVal.length > 2000) {
+            return badRequest('Message trop long (max 2000 caractères).');
+          }
+          if (attachmentVal) {
+            const isAllowedHttp = /^https:\/\/.+/i.test(attachmentVal) && attachmentVal.length <= 2048;
+            const isAllowedDataImg = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(attachmentVal) && attachmentVal.length <= 1000000;
+            if (!isAllowedHttp && !isAllowedDataImg) {
+              return badRequest('Pièce jointe invalide ou trop volumineuse.');
+            }
+          }
 
           await env.DB.prepare(
             `INSERT INTO chat_messages (id, school_id, school_name, sender, text, attachment_url, is_read, created_at)
@@ -712,8 +801,8 @@ export default {
               targetSchoolId,
               body.schoolName || body.school_name || '',
               enforcedSender,
-              body.text || '',
-              body.attachmentUrl || body.attachment_url || '',
+              textVal,
+              attachmentVal,
               body.isRead ? 1 : 0,
               createdAt
             )
@@ -867,6 +956,134 @@ export default {
           message: 'Compte PRO activé dans Cloudflare D1',
           school_id: targetUserId,
           expires_at: expiresAt,
+        });
+      }
+
+      // ─── 9. LICENSES : REDEEM ATOMIQUE ────────────────────────────
+      if (url.pathname === '/api/licenses/redeem' && req.method === 'POST') {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser) return unauthorized();
+
+        await env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS license_keys (
+            id TEXT PRIMARY KEY,
+            code TEXT UNIQUE NOT NULL,
+            duration_months INTEGER NOT NULL DEFAULT 12,
+            is_used INTEGER NOT NULL DEFAULT 0,
+            is_suspended INTEGER NOT NULL DEFAULT 0,
+            used_by_school_id TEXT,
+            used_by_school_name TEXT,
+            used_at TEXT,
+            assigned_school_id TEXT,
+            assigned_school_name TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+          )`
+        ).run();
+
+        const body: any = await req.json().catch(() => ({}));
+        const rawCode = String(body.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!rawCode) return badRequest('Code de licence manquant.');
+
+        const keyRow: any = await env.DB.prepare(
+          `SELECT * FROM license_keys WHERE replace(replace(upper(code), '-', ''), ' ', '') = ? LIMIT 1`
+        ).bind(rawCode).first();
+
+        if (!keyRow) {
+          return badRequest('Clé de licence invalide ou inexistante.');
+        }
+        if (keyRow.is_suspended) {
+          return forbidden('Cette clé de licence a été suspendue.');
+        }
+        if (keyRow.is_used) {
+          return badRequest('Cette clé de licence a déjà été utilisée.');
+        }
+
+        const nowIso = new Date().toISOString();
+        const schoolName = String(body.schoolName || authUser.school_name || 'Établissement').trim();
+
+        // Mise à jour atomique pour empêcher toute double-utilisation simultanée
+        const updateRes: any = await env.DB.prepare(
+          `UPDATE license_keys
+           SET is_used = 1, used_by_school_id = ?, used_by_school_name = ?, used_at = ?
+           WHERE id = ? AND is_used = 0 AND is_suspended = 0`
+        ).bind(authUser.id, schoolName, nowIso, keyRow.id).run();
+
+        if (!updateRes?.meta?.changes) {
+          return badRequest('Cette clé de licence vient déjà d’être activée.');
+        }
+
+        const durationMonths = Math.max(1, Number(keyRow.duration_months || 12));
+        const schoolRow: any = await env.DB.prepare(
+          'SELECT card_colors FROM school_info WHERE user_id = ?'
+        ).bind(authUser.id).first();
+
+        let existingColors: Record<string, any> = {};
+        try {
+          existingColors = typeof schoolRow?.card_colors === 'string'
+            ? JSON.parse(schoolRow.card_colors)
+            : (schoolRow?.card_colors || {});
+        } catch { }
+
+        let baseDate = new Date();
+        if (existingColors.subscriptionExpiresAt) {
+          const prevExp = new Date(existingColors.subscriptionExpiresAt);
+          if (!isNaN(prevExp.getTime()) && prevExp > baseDate) {
+            baseDate = prevExp;
+          }
+        }
+        baseDate.setMonth(baseDate.getMonth() + durationMonths);
+        const expiresAtStr = baseDate.toISOString().split('T')[0];
+
+        const updatedColors = JSON.stringify({
+          ...existingColors,
+          subscriptionPlan: 'pro',
+          subscriptionExpiresAt: expiresAtStr,
+          isSuspended: false,
+        });
+
+        await env.DB.prepare(
+          `UPDATE school_info SET card_colors = ?, updated_at = datetime('now') WHERE user_id = ?`
+        ).bind(updatedColors, authUser.id).run();
+
+        return json({
+          success: true,
+          expiresAt: expiresAtStr,
+          durationMonths,
+          message: `Abonnement PRO (${durationMonths} mois) activé jusqu'au ${expiresAtStr}.`,
+        });
+      }
+
+      // ─── 10. VERIFY CARD (Authentification publique par matricule) ─
+      if (url.pathname === '/api/verify-card' && req.method === 'GET') {
+        const matricule = String(url.searchParams.get('matricule') || '').trim();
+        if (!matricule || matricule.length < 2) {
+          return badRequest('Matricule invalide.');
+        }
+
+        const row: any = await env.DB.prepare(
+          `SELECT st.first_name, st.last_name, st.class_name, st.school_year, st.expiration_date, st.matricule,
+                  sc.name as school_name
+           FROM students st
+           LEFT JOIN school_info sc ON sc.user_id = st.user_id
+           WHERE lower(st.matricule) = lower(?)
+           LIMIT 1`
+        ).bind(matricule).first();
+
+        if (!row) {
+          return json({ valid: false }, 404);
+        }
+
+        return json({
+          valid: true,
+          card: {
+            matricule: row.matricule,
+            firstName: row.first_name,
+            lastName: row.last_name,
+            className: row.class_name,
+            schoolYear: row.school_year,
+            expirationDate: row.expiration_date,
+            schoolName: row.school_name || 'Établissement SukuPass',
+          },
         });
       }
 
