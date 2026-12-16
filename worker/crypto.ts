@@ -34,6 +34,21 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 /**
+ * Comparaison en temps constant de deux chaînes UTF-8
+ */
+export function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const bufA = enc.encode(a);
+  const bufB = enc.encode(b);
+  const maxLen = Math.max(bufA.length, bufB.length);
+  let diff = bufA.length ^ bufB.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (bufA[i] ?? 0) ^ (bufB[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+/**
  * Vérifie si un mot de passe correspond au hash stocké
  */
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
@@ -63,7 +78,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
     );
 
     const checkHashHex = Array.from(new Uint8Array(key)).map(b => b.toString(16).padStart(2, '0')).join('');
-    return checkHashHex === originalHashHex;
+    return constantTimeEqual(checkHashHex, originalHashHex);
   } catch {
     return false;
   }
@@ -84,9 +99,9 @@ export function generateId(): string {
   if (typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

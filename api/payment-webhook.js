@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SASPAY_TOLERANCE_SECONDS = 300;
 
 function verifySasPaySignature(rawBody, signatureHeader, timestampHeader, secret) {
@@ -48,31 +48,36 @@ export default async function handler(req, res) {
 
     const expectedSecret = process.env.SASPAY_WEBHOOK_SECRET || config?.payment_webhook_secret;
 
-    // Si une clé secrète est configurée, vérifier la signature SasPay (HMAC-SHA256) ou le token générique
-    if (expectedSecret && expectedSecret.trim() !== '') {
-      const saspaySig = headers['x-webhook-signature'];
-      const saspayTs = headers['x-webhook-timestamp'];
+    // Mode fail-closed : refuser tout webhook si aucune clé secrète n'est configurée
+    if (!expectedSecret || !expectedSecret.trim()) {
+      console.error('❌ Webhook secret non configuré sur le serveur.');
+      return res.status(500).json({ ok: false, error: 'Configuration webhook manquante' });
+    }
 
-      if (saspaySig && saspayTs) {
-        const rawBody = typeof req.rawBody === 'string'
-          ? req.rawBody
-          : (Buffer.isBuffer(req.rawBody) ? req.rawBody.toString('utf8') : JSON.stringify(payload));
-        if (!verifySasPaySignature(rawBody, saspaySig, saspayTs, expectedSecret.trim())) {
-          console.warn('⚠️ Webhook SasPay reçu avec une signature ou un horodatage invalide.');
-          return res.status(401).json({ ok: false, error: 'Signature webhook SasPay invalide' });
-        }
-      } else {
-        const receivedToken =
-          headers['x-webhook-secret'] ||
-          headers['x-fedapay-signature'] ||
-          headers['authorization'] ||
-          req.query?.secret ||
-          payload.secret;
+    const saspaySig = headers['x-webhook-signature'];
+    const saspayTs = headers['x-webhook-timestamp'];
 
-        if (!receivedToken || !receivedToken.includes(expectedSecret.trim())) {
-          console.warn('⚠️ Webhook reçu avec un token secret invalide ou absent.');
-          return res.status(401).json({ ok: false, error: 'Signature ou secret webhook invalide' });
-        }
+    if (saspaySig && saspayTs) {
+      const rawBody = typeof req.rawBody === 'string'
+        ? req.rawBody
+        : (Buffer.isBuffer(req.rawBody) ? req.rawBody.toString('utf8') : JSON.stringify(payload));
+      if (!verifySasPaySignature(rawBody, saspaySig, saspayTs, expectedSecret.trim())) {
+        console.warn('⚠️ Webhook SasPay reçu avec une signature ou un horodatage invalide.');
+        return res.status(401).json({ ok: false, error: 'Signature webhook SasPay invalide' });
+      }
+    } else {
+      const rawHeaderToken =
+        headers['x-webhook-secret'] ||
+        headers['x-fedapay-signature'] ||
+        headers['authorization'] ||
+        '';
+      const normalizedToken = String(rawHeaderToken).replace(/^Bearer\s+/i, '').trim();
+      const expected = expectedSecret.trim();
+      const a = Buffer.from(normalizedToken);
+      const b = Buffer.from(expected);
+      if (!normalizedToken || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        console.warn('⚠️ Webhook reçu avec un token secret invalide ou absent.');
+        return res.status(401).json({ ok: false, error: 'Signature ou secret webhook invalide' });
       }
     }
 
@@ -149,9 +154,9 @@ export default async function handler(req, res) {
       });
     }
 
-    // Récupérer la durée demandée par le forfait (par défaut 365 jours si non spécifié)
-    const durationDaysParam = req.query?.duration_days || metadata.duration_days || metadata.durationDays || payload.duration_days;
-    const durationDays = durationDaysParam ? Math.max(1, parseInt(durationDaysParam) || 365) : 365;
+    // Récupérer la durée demandée par le forfait (bornée, issue uniquement du payload vérifié)
+    const durationDaysParam = metadata.duration_days || metadata.durationDays || payload.duration_days;
+    const durationDays = durationDaysParam ? Math.min(730, Math.max(1, parseInt(durationDaysParam, 10) || 365)) : 365;
 
     // Calculer la date d'expiration
     const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
@@ -204,6 +209,6 @@ export default async function handler(req, res) {
 
   } catch (err) {
     console.error('❌ Erreur traitement Webhook de paiement:', err);
-    return res.status(500).json({ ok: false, error: err.message });
+    return res.status(500).json({ ok: false, error: 'Erreur interne lors du traitement du webhook' });
   }
 }

@@ -11,6 +11,7 @@ export interface Session {
   schoolType?: string;
   location?: string;
   phone?: string;
+  role?: 'school' | 'admin' | string;
   isOfflineGuest?: boolean;
 }
 
@@ -31,6 +32,7 @@ export async function getSession(): Promise<Session | null> {
           schoolType: res.session.schoolType,
           location: res.session.location,
           phone: res.session.phone,
+          role: res.session.role,
         };
         setCachedSession(activeSession);
         return activeSession;
@@ -178,6 +180,7 @@ export async function login(
       schoolType: res.session.schoolType,
       location: res.session.location,
       phone: res.session.phone,
+      role: res.session.role,
     };
 
     setCachedSession(session);

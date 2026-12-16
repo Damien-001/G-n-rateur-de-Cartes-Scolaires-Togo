@@ -1,11 +1,13 @@
 // ============================================================
 // Cloudflare Worker API : Auth & CRUD Sukupass Togo
 // ============================================================
-import { hashPassword, verifyPassword, generateSessionToken, generateId } from './crypto';
+import { hashPassword, verifyPassword, generateSessionToken, generateId, constantTimeEqual } from './crypto';
 
 export interface Env {
   DB: D1Database;
   JWT_SECRET?: string;
+  SASPAY_WEBHOOK_SECRET?: string;
+  FIREBASE_PROJECT_ID?: string;
 }
 
 const CORS_HEADERS = {
@@ -45,15 +47,20 @@ function base64UrlToUint8Array(b64url: string): Uint8Array {
   return arr;
 }
 
-async function verifyFirebaseIdToken(token: string) {
+async function verifyFirebaseIdToken(token: string, env: Env) {
   try {
+    const projectId = env.FIREBASE_PROJECT_ID?.trim();
+    if (!projectId) return null;
+
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const header = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[0])));
     const payload = JSON.parse(new TextDecoder().decode(base64UrlToUint8Array(parts[1])));
     const now = Math.floor(Date.now() / 1000);
     if (!payload.sub || !payload.exp || payload.exp < now) return null;
-    if (!String(payload.iss || '').startsWith('https://securetoken.google.com/')) return null;
+    if (payload.aud !== projectId) return null;
+    if (payload.iss !== `https://securetoken.google.com/${projectId}`) return null;
+    if (payload.email_verified !== true) return null;
 
     const jwksRes = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
     if (!jwksRes.ok) return null;
@@ -97,7 +104,7 @@ async function authenticateUser(req: Request, env: Env) {
   if (!token) return null;
 
   if (token.split('.').length === 3) {
-    const fbUser = await verifyFirebaseIdToken(token);
+    const fbUser = await verifyFirebaseIdToken(token, env);
     if (fbUser) return fbUser;
   }
 
@@ -219,44 +226,7 @@ export default {
           'SELECT * FROM users WHERE email = ?'
         ).bind(normalizedEmail).first();
 
-        // Si l'utilisateur n'existe pas encore dans Cloudflare D1 (ex: ancien compte Supabase),
-        // on crée son compte D1 à la volée avec le mot de passe fourni !
-        if (!user) {
-          const userId = generateId();
-          const passwordHash = await hashPassword(password);
-          const cleanEmail = normalizedEmail;
-          const cleanFullName = cleanEmail.split('@')[0].toUpperCase();
-          const cleanSchoolName = cleanFullName;
-
-          await env.DB.prepare(
-            `INSERT INTO users (id, email, password_hash, full_name, school_name, school_type, location, phone)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-          ).bind(userId, cleanEmail, passwordHash, cleanFullName, cleanSchoolName, 'Collège', 'Lomé', '').run();
-
-          const sessionToken = generateSessionToken();
-          const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-          await env.DB.prepare(
-            `INSERT INTO sessions (id, user_id, token, expires_at)
-             VALUES (?, ?, ?, ?)`
-          ).bind(generateId(), userId, sessionToken, expiresAt).run();
-
-          return json({
-            success: true,
-            token: sessionToken,
-            session: {
-              userId,
-              email: cleanEmail,
-              fullName: cleanFullName,
-              schoolName: cleanSchoolName,
-              schoolType: 'Collège',
-              location: 'Lomé',
-              phone: '',
-              role: 'school',
-            },
-          });
-        }
-
-        if (!user.password_hash) {
+        if (!user || !user.password_hash) {
           return unauthorized('Email ou mot de passe incorrect.');
         }
 
@@ -373,10 +343,50 @@ export default {
         if (req.method === 'PUT' || req.method === 'POST') {
           const body: any = await req.json();
           const { user_id, name, logo_url, signature_url, stamp_url, card_colors } = body;
-          const uId = user_id || targetUserId;
-          if (!uId) return badRequest('user_id manquant.');
+          const requestedUid = user_id || targetUserId;
+          if (requestedUid && requestedUid !== authUser.id && authUser.role !== 'admin') {
+            return unauthorized('Accès refusé à cet établissement.');
+          }
+          const uId = authUser.role === 'admin' && requestedUid ? requestedUid : authUser.id;
 
-          const colorsStr = typeof card_colors === 'object' ? JSON.stringify(card_colors) : card_colors;
+          let parsedIncomingColors: Record<string, any> = {};
+          try {
+            parsedIncomingColors = typeof card_colors === 'string'
+              ? JSON.parse(card_colors)
+              : (card_colors && typeof card_colors === 'object' ? card_colors : {});
+          } catch {
+            return badRequest('Format card_colors invalide.');
+          }
+
+          // Empêcher l'auto-élévation d'abonnement/quota par un compte école non-admin
+          if (authUser.role !== 'admin') {
+            const existingRow: any = await env.DB.prepare(
+              'SELECT card_colors FROM school_info WHERE user_id = ?'
+            ).bind(uId).first();
+            let existingColors: Record<string, any> = {};
+            try {
+              existingColors = typeof existingRow?.card_colors === 'string'
+                ? JSON.parse(existingRow.card_colors)
+                : (existingRow?.card_colors || {});
+            } catch { }
+
+            const PROTECTED_KEYS = [
+              'subscriptionPlan',
+              'subscriptionExpiresAt',
+              'trialExpiresAt',
+              'customQuota',
+              'isSuspended',
+            ];
+            for (const k of PROTECTED_KEYS) {
+              if (k in existingColors) {
+                parsedIncomingColors[k] = existingColors[k];
+              } else {
+                delete parsedIncomingColors[k];
+              }
+            }
+          }
+
+          const colorsStr = JSON.stringify(parsedIncomingColors);
 
           await env.DB.prepare(
             `INSERT INTO school_info (id, user_id, name, logo_url, signature_url, stamp_url, card_colors, updated_at)
@@ -404,14 +414,19 @@ export default {
 
       // ─── 6. STUDENTS : CRUD & BULK ────────────────────────────────
       if (url.pathname.startsWith('/api/students')) {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser) return unauthorized();
         const targetUserId = url.searchParams.get('userId');
+        if (targetUserId && targetUserId !== authUser.id && authUser.role !== 'admin') {
+          return unauthorized('Accès refusé à cet établissement.');
+        }
 
         // Récupérer la liste des élèves
         if (req.method === 'GET') {
-          if (!targetUserId) return badRequest('userId manquant.');
+          const uId = authUser.role === 'admin' && targetUserId ? targetUserId : authUser.id;
           const { results } = await env.DB.prepare(
             `SELECT * FROM students WHERE user_id = ? ORDER BY created_at ASC`
-          ).bind(targetUserId).all();
+          ).bind(uId).all();
 
           return json({ data: results || [] });
         }
@@ -419,8 +434,11 @@ export default {
         // Insertion unitaire ou Upsert
         if (req.method === 'POST' && !url.pathname.includes('/bulk')) {
           const student: any = await req.json();
-          const uId = student.user_id || targetUserId;
-          if (!uId) return badRequest('user_id manquant.');
+          const requestedUid = student.user_id || targetUserId;
+          if (requestedUid && requestedUid !== authUser.id && authUser.role !== 'admin') {
+            return unauthorized('Accès refusé à cet établissement.');
+          }
+          const uId = authUser.role === 'admin' && requestedUid ? requestedUid : authUser.id;
 
           const studentId = student.id && student.id.length > 10 ? student.id : generateId();
 
@@ -438,7 +456,8 @@ export default {
                exam_center = excluded.exam_center,
                photo_url = excluded.photo_url,
                expiration_date = excluded.expiration_date,
-               updated_at = datetime('now')`
+               updated_at = datetime('now')
+             WHERE students.user_id = excluded.user_id`
           ).bind(
             studentId,
             uId,
@@ -461,8 +480,12 @@ export default {
         if (req.method === 'POST' && url.pathname.includes('/bulk')) {
           const body: any = await req.json();
           const list: any[] = Array.isArray(body) ? body : body.students;
-          const uId = body.userId || targetUserId;
-          if (!uId || !list || !Array.isArray(list)) return badRequest('Données invalides.');
+          const requestedUid = body.userId || targetUserId;
+          if (requestedUid && requestedUid !== authUser.id && authUser.role !== 'admin') {
+            return unauthorized('Accès refusé à cet établissement.');
+          }
+          const uId = authUser.role === 'admin' && requestedUid ? requestedUid : authUser.id;
+          if (!list || !Array.isArray(list)) return badRequest('Données invalides.');
 
           const statements = list.map(student => {
             const studentId = student.id && student.id.length > 10 && !student.id.startsWith('local_')
@@ -501,7 +524,11 @@ export default {
           if (studentIds.length === 0) return badRequest('id manquant.');
 
           const placeholders = studentIds.map(() => '?').join(',');
-          await env.DB.prepare(`DELETE FROM students WHERE id IN (${placeholders})`).bind(...studentIds).run();
+          if (authUser.role === 'admin') {
+            await env.DB.prepare(`DELETE FROM students WHERE id IN (${placeholders})`).bind(...studentIds).run();
+          } else {
+            await env.DB.prepare(`DELETE FROM students WHERE id IN (${placeholders}) AND user_id = ?`).bind(...studentIds, authUser.id).run();
+          }
 
           return json({ success: true });
         }
@@ -509,6 +536,10 @@ export default {
 
       // ─── 7. ADMIN / GLOBAL SAAS STATS ────────────────────────────
       if (url.pathname === '/api/admin/overview' && req.method === 'GET') {
+        const authUser = await authenticateUser(req, env);
+        if (!authUser || authUser.role !== 'admin') {
+          return unauthorized('Accès administrateur requis.');
+        }
         const [totalSchools, totalStudents, settings, schoolsList] = await Promise.all([
           env.DB.prepare("SELECT count(*) as count FROM school_info WHERE user_id NOT LIKE '00000000-%'").first(),
           env.DB.prepare('SELECT count(*) as count FROM students').first(),
@@ -578,6 +609,10 @@ export default {
         }
 
         if (req.method === 'POST' || req.method === 'PUT') {
+          const authUser = await authenticateUser(req, env);
+          if (!authUser || authUser.role !== 'admin') {
+            return unauthorized('Accès administrateur requis.');
+          }
           const body: any = await req.json();
           const sysColorsStr = JSON.stringify(body);
 
@@ -662,15 +697,21 @@ export default {
           const body: any = await req.json();
           const id = body.id || crypto.randomUUID();
           const createdAt = body.createdAt || body.created_at || new Date().toISOString();
+          const targetSchoolId = authUser.role === 'admin'
+            ? (body.schoolId || body.school_id || '')
+            : authUser.id;
+          if (!targetSchoolId) return badRequest('schoolId manquant.');
+          const enforcedSender = authUser.role === 'admin' ? 'admin' : 'school';
+
           await env.DB.prepare(
             `INSERT INTO chat_messages (id, school_id, school_name, sender, text, attachment_url, is_read, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
           )
             .bind(
               id,
-              body.schoolId || body.school_id || '',
+              targetSchoolId,
               body.schoolName || body.school_name || '',
-              body.sender || 'school',
+              enforcedSender,
               body.text || '',
               body.attachmentUrl || body.attachment_url || '',
               body.isRead ? 1 : 0,
@@ -691,35 +732,37 @@ export default {
           return badRequest('Payload JSON invalide.');
         }
 
-        const webhookSecret = (env as any).SASPAY_WEBHOOK_SECRET;
-        if (webhookSecret && String(webhookSecret).trim() !== '') {
-          const sig = req.headers.get('x-webhook-signature') || '';
-          const ts = req.headers.get('x-webhook-timestamp') || '';
-          if (!sig || !ts) {
-            return json({ ok: false, error: 'Signature ou horodatage webhook manquant' }, 401);
-          }
-          const now = Math.floor(Date.now() / 1000);
-          if (Math.abs(now - Number(ts)) > 300) {
-            return json({ ok: false, error: 'Horodatage webhook expiré' }, 401);
-          }
-          const key = await crypto.subtle.importKey(
-            'raw',
-            new TextEncoder().encode(String(webhookSecret).trim()),
-            { name: 'HMAC', hash: 'SHA-256' },
-            false,
-            ['sign']
-          );
-          const mac = await crypto.subtle.sign(
-            'HMAC',
-            key,
-            new TextEncoder().encode(`${ts}.${rawBody}`)
-          );
-          const expectedHex = Array.from(new Uint8Array(mac))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('');
-          if (expectedHex !== sig.toLowerCase()) {
-            return json({ ok: false, error: 'Signature webhook SasPay invalide' }, 401);
-          }
+        const webhookSecret = env.SASPAY_WEBHOOK_SECRET;
+        if (!webhookSecret || String(webhookSecret).trim() === '') {
+          return json({ ok: false, error: 'Configuration webhook manquante côté serveur' }, 500);
+        }
+
+        const sig = req.headers.get('x-webhook-signature') || '';
+        const ts = req.headers.get('x-webhook-timestamp') || '';
+        if (!sig || !ts) {
+          return json({ ok: false, error: 'Signature ou horodatage webhook manquant' }, 401);
+        }
+        const now = Math.floor(Date.now() / 1000);
+        if (!Number.isFinite(Number(ts)) || Math.abs(now - Number(ts)) > 300) {
+          return json({ ok: false, error: 'Horodatage webhook expiré' }, 401);
+        }
+        const key = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(String(webhookSecret).trim()),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const mac = await crypto.subtle.sign(
+          'HMAC',
+          key,
+          new TextEncoder().encode(`${ts}.${rawBody}`)
+        );
+        const expectedHex = Array.from(new Uint8Array(mac))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        if (!constantTimeEqual(expectedHex, sig.toLowerCase())) {
+          return json({ ok: false, error: 'Signature webhook SasPay invalide' }, 401);
         }
 
         const statusStr = String(
@@ -738,7 +781,6 @@ export default {
 
         const metadata = payload.data?.metadata || payload.metadata || {};
         let targetUserId =
-          url.searchParams.get('school_id') ||
           metadata.school_id ||
           metadata.schoolId ||
           payload.school_id ||
@@ -782,9 +824,12 @@ export default {
           );
         }
 
-        const durationDays = Math.max(
-          1,
-          parseInt(String(metadata.duration_days || url.searchParams.get('duration_days') || 365), 10) || 365
+        const durationDays = Math.min(
+          730,
+          Math.max(
+            1,
+            parseInt(String(metadata.duration_days || 365), 10) || 365
+          )
         );
         const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
 
@@ -828,7 +873,7 @@ export default {
       return json({ error: 'Endpoint introuvable' }, 404);
     } catch (err: any) {
       console.error('Erreur Worker:', err);
-      return json({ error: err.message || 'Erreur interne du serveur' }, 500);
+      return json({ error: 'Erreur interne du serveur' }, 500);
     }
   },
 };

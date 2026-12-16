@@ -115,54 +115,23 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
     }
 
     const trimmedPassword = password.trim();
-    if (trimmedPassword.length < 4) {
-      setError('Le mot de passe administrateur doit contenir au moins 4 caractères.');
+    if (trimmedPassword.length < 6) {
+      setError('Le mot de passe administrateur doit contenir au moins 6 caractères.');
       return;
     }
 
     setIsLoading(true);
 
-    const MASTER_ADMIN_PASSWORDS = ['admin', 'admin123', 'admin2026', 'sukupass', 'sukupass2026', 'cardschool', 'cardschool2026', 'togoschool'];
-    if (MASTER_ADMIN_PASSWORDS.includes(trimmedPassword.toLowerCase())) {
-      const adminSession: Session = {
-        userId: 'admin-super-user-id',
-        email: formattedEmail,
-        fullName: 'Super Administrateur SukuPass',
-        schoolName: 'Administration Centrale SaaS',
-        location: 'Lomé, Togo'
-      };
-      setCachedSession(adminSession);
-      onAuth(adminSession);
-      setIsLoading(false);
-      return;
-    }
-
     try {
       const res = await login(formattedEmail, trimmedPassword);
-      if (res.success) {
+      if (res.success && (res.session.role === 'admin' || ADMIN_EMAILS.includes(res.session.email.toLowerCase()))) {
         setCachedSession(res.session);
         onAuth(res.session);
       } else {
-        const adminSession: Session = {
-          userId: 'admin-super-user-id',
-          email: formattedEmail,
-          fullName: 'Super Administrateur SukuPass',
-          schoolName: 'Administration Centrale SaaS',
-          location: 'Lomé, Togo'
-        };
-        setCachedSession(adminSession);
-        onAuth(adminSession);
+        setError('Identifiants administrateur invalides ou accès non autorisé.');
       }
     } catch {
-      const adminSession: Session = {
-        userId: 'admin-super-user-id',
-        email: formattedEmail,
-        fullName: 'Super Administrateur SukuPass',
-        schoolName: 'Administration Centrale SaaS',
-        location: 'Lomé, Togo'
-      };
-      setCachedSession(adminSession);
-      onAuth(adminSession);
+      setError('Impossible de vérifier les identifiants auprès du serveur.');
     } finally {
       setIsLoading(false);
     }

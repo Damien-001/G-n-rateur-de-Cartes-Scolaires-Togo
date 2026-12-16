@@ -19,7 +19,6 @@ export default async function handler(req, res) {
 
   try {
     const {
-      amount,
       currency = 'XOF',
       description = 'Abonnement PRO SukuPass Togo',
       country = 'TG',
@@ -29,30 +28,29 @@ export default async function handler(req, res) {
       return_url,
       school_id,
       school_name,
-      plan_id,
-      duration_days = 365
+      plan_id
     } = req.body || {};
 
-    if (!amount || !customer_email || !customer_name) {
+    if (!plan_id || !customer_email || !customer_name) {
       return res.status(400).json({
         ok: false,
-        error: 'Champs requis manquants : amount, customer_email, customer_name.'
+        error: 'Champs requis manquants : plan_id, customer_email, customer_name.'
       });
     }
 
-    const SERVER_PLAN_PRICES = {
-      annual: 30000,
-      pro: 30000,
-      standard: 15000
+    // Tarifs et durées strictement définis côté serveur (empêche toute manipulation client)
+    const SERVER_PLANS = {
+      annual: { price: 30000, durationDays: 365 },
+      pro: { price: 30000, durationDays: 365 },
+      standard: { price: 15000, durationDays: 180 }
     };
-    const serverPrice = plan_id && SERVER_PLAN_PRICES[String(plan_id).toLowerCase()];
-    const numericAmount = serverPrice || Number(String(amount).replace(/[^\d.]/g, ''));
-    if (!Number.isFinite(numericAmount) || numericAmount < 1000) {
-      return res.status(400).json({ ok: false, error: 'Montant invalide ou inférieur au minimum autorisé.' });
+    const selectedPlan = SERVER_PLANS[String(plan_id).toLowerCase().trim()];
+    if (!selectedPlan) {
+      return res.status(400).json({ ok: false, error: 'Forfait (plan_id) invalide ou non reconnu.' });
     }
 
     const payload = {
-      amount: numericAmount.toFixed(2),
+      amount: selectedPlan.price.toFixed(2),
       currency,
       description,
       country,
@@ -62,14 +60,21 @@ export default async function handler(req, res) {
       metadata: {
         school_id: school_id || '',
         school_name: school_name || customer_name || '',
-        plan_id: plan_id || '',
-        duration_days: Number(duration_days) || 365,
+        plan_id: String(plan_id).toLowerCase().trim(),
+        duration_days: selectedPlan.durationDays,
         email: customer_email
       }
     };
 
-    if (return_url) {
-      payload.return_url = return_url;
+    if (return_url && typeof return_url === 'string') {
+      try {
+        const parsedReturn = new URL(return_url);
+        if (parsedReturn.protocol === 'https:' || parsedReturn.protocol === 'http:') {
+          payload.return_url = parsedReturn.toString();
+        }
+      } catch {
+        // Ignorer une return_url malformée
+      }
     }
 
     const saspayRes = await fetch(`${baseUrl}/checkout-sessions/`, {
@@ -103,6 +108,6 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error('❌ Erreur SasPay checkout:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'Erreur serveur SasPay.' });
+    return res.status(500).json({ ok: false, error: 'Erreur interne du serveur SasPay.' });
   }
 }
