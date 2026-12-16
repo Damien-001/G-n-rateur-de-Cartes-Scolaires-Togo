@@ -182,7 +182,16 @@ export function parseVideoSource(rawUrl?: string): VideoSourceInfo | null {
     };
   }
 
-  // 8. Fichiers vidéo directs (.mp4, .webm, .mov, Supabase Storage, etc.)
+  // 8. Fichiers vidéo directs (.mp4, .webm, .mov, etc.) — bloquer les schémas dangereux (javascript:, data:, etc.)
+  const isSafeDirect = /^https?:\/\//i.test(url) || url.startsWith('/api/');
+  if (!isSafeDirect) {
+    return {
+      type: 'direct',
+      originalUrl: url,
+      isUnsupported: true,
+      warning: 'Schéma URL vidéo non autorisé.'
+    };
+  }
   return {
     type: 'direct',
     directUrl: url,

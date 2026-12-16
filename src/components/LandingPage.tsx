@@ -57,6 +57,22 @@ const dummySchool = {
   }
 };
 
+function toSafeExternalUrl(raw?: string): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOfflineMode }) => {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -157,17 +173,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
     if (plan.buttonAction === 'signup') {
       onStartAuth('signup');
     } else if (plan.buttonAction === 'contact') {
-      const url = plan.buttonUrl?.trim();
-      if (url) {
-        window.open(url, '_blank');
+      const safeUrl = toSafeExternalUrl(plan.buttonUrl);
+      if (safeUrl) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
       } else {
         const cleanPhone = (platformSettings.whatsappNumber || '22890000000').replace(/[^0-9]/g, '');
-        window.open(`https://wa.me/${cleanPhone}`, '_blank');
+        window.open(`https://wa.me/${cleanPhone}`, '_blank', 'noopener,noreferrer');
       }
     } else if (plan.buttonAction === 'custom_url') {
-      const url = plan.buttonUrl?.trim();
-      if (url) {
-        window.open(url.startsWith('http') ? url : `https://${url}`, '_blank');
+      const safeUrl = toSafeExternalUrl(plan.buttonUrl);
+      if (safeUrl) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
       } else {
         onStartAuth('signup');
       }
@@ -910,11 +926,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
               },
               {
                 q: "Les photos des élèves sont-elles en sécurité ?",
-                a: "Oui, la sécurité est notre priorité absolue. Les photos et les données scolaires sont stockées de manière chiffrée sur notre cloud sécurisé (Supabase) et sont isolées par établissement. Seules les personnes autorisées par votre école ont accès à vos élèves."
+                a: "Oui, la sécurité est notre priorité absolue. Les données scolaires sont hébergées sur notre infrastructure cloud sécurisée (Cloudflare Workers & D1) avec chiffrement en transit (TLS) et isolation stricte par établissement. Seules les personnes autorisées par votre école ont accès à vos élèves."
               },
               {
                 q: "Que se passe-t-il si la connexion internet coupe ?",
-                a: "Grâce à notre technologie de cache hors-ligne (PWA), vous pouvez continuer d'ajouter des élèves, de prendre des photos avec la webcam et de configurer vos cartes sans interruption. Les modifications seront automatiquement synchronisées sur le serveur Supabase dès le retour de votre connexion internet."
+                a: "Grâce à notre technologie de cache hors-ligne (PWA), vous pouvez continuer d'ajouter des élèves, de prendre des photos avec la webcam et de configurer vos cartes sans interruption. Les modifications seront automatiquement synchronisées sur le serveur Cloudflare D1 dès le retour de votre connexion internet."
               }
             ].map((item, i) => (
               <motion.div
