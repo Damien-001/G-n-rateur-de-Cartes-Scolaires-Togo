@@ -405,6 +405,8 @@ export default function App({ session, onLogout }: AppProps) {
 
       for (let i = 0; i < pages.length; i++) {
         setPdfProgress({ current: i + 1, total: pages.length });
+        // Laisser le navigateur rafraîchir l'UI et éviter le gel "Page ne répondant pas"
+        await new Promise(resolve => setTimeout(resolve, 30));
         const page = pages[i];
         const canvas = await html2canvas(page, {
           scale: renderScale,
@@ -419,6 +421,8 @@ export default function App({ session, onLogout }: AppProps) {
         const imgData = canvas.toDataURL('image/jpeg', 0.82);
         if (i > 0) pdf.addPage();
         pdf.addImage(imgData, 'JPEG', 0, 0, A4_W_MM, A4_H_MM, undefined, 'FAST');
+        canvas.width = 0;
+        canvas.height = 0;
       }
 
       const cleanSchoolName = (schoolInfo.name || 'sukupass')
