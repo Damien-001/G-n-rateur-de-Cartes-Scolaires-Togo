@@ -142,7 +142,9 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
             }}>
               {pageStudents.map((student) => (
                 <div key={`front-${student.id}`} style={{ display: 'flex', justifyContent: 'center' }}>
-                  <IDCard student={student} schoolInfo={schoolInfo} />
+                  <div data-student-id={student.id}>
+                    <IDCard student={student} schoolInfo={schoolInfo} />
+                  </div>
                 </div>
               ))}
               {Array.from({ length: cardsPerPage - pageStudents.length }).map((_, i) => (

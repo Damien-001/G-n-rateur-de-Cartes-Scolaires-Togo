@@ -382,10 +382,17 @@ export default function App({ session, onLogout }: AppProps) {
       }
     });
 
+    // Réinitialiser temporairement le zoom d'aperçu pour une capture fidèle à 100%
+    const zoomWrapper = document.querySelector<HTMLElement>('.print-zoom-wrapper');
+    const prevZoomTransform = zoomWrapper?.style.transform || '';
+    if (zoomWrapper) {
+      zoomWrapper.style.transform = 'none';
+    }
+
     try {
       // Pour les gros lots (> 2 pages), utiliser l'impression PDF vectorielle native (instantanée, sans gel)
       if (pages.length > 2) {
-        setIsExportingPDF(false);
+        setIsGeneratingPDF(false);
         setPdfProgress(null);
         setTimeout(() => {
           window.print();
@@ -470,7 +477,7 @@ export default function App({ session, onLogout }: AppProps) {
       console.error('Erreur génération PDF:', error);
       alert('Erreur lors de la génération du PDF. Vous pouvez aussi utiliser le bouton "Imprimer" pour générer le PDF directement via votre navigateur.');
     } finally {
-      // Restaurer l'échelle mobile adaptée immédiatement
+      // Restaurer l'échelle mobile et le zoom d'aperçu immédiatement
       originalWrappers.forEach(item => {
         item.wrapper.style.width = item.width;
         item.wrapper.style.height = item.height;
@@ -478,6 +485,9 @@ export default function App({ session, onLogout }: AppProps) {
           (item.wrapper.firstElementChild as HTMLElement).style.transform = item.innerTransform;
         }
       });
+      if (zoomWrapper) {
+        zoomWrapper.style.transform = prevZoomTransform;
+      }
       if (prevViewStyle !== 'sheet') {
         setPrintViewStyle(prevViewStyle);
       }
@@ -505,8 +515,27 @@ export default function App({ session, onLogout }: AppProps) {
       return;
     }
 
+    const prevViewStyle = printViewStyle;
     setIsExportingZip(true);
     setZipProgress({ current: 0, total: studentsToPrint.length });
+
+    if (prevViewStyle !== 'sheet') {
+      setPrintViewStyle('sheet');
+    }
+
+    // Attendre que les cartes [data-student-id] soient montées dans le DOM
+    let attempts = 0;
+    while (document.querySelectorAll('[data-student-id]').length === 0 && attempts < 20) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      attempts++;
+    }
+
+    // Réinitialiser temporairement le zoom d'aperçu pour la capture
+    const zoomWrapper = document.querySelector<HTMLElement>('.print-zoom-wrapper');
+    const prevZoomTransform = zoomWrapper?.style.transform || '';
+    if (zoomWrapper) {
+      zoomWrapper.style.transform = 'none';
+    }
 
     try {
       const [{ default: JSZip }, { default: html2canvas }] = await Promise.all([
@@ -516,28 +545,19 @@ export default function App({ session, onLogout }: AppProps) {
       const zip = new JSZip();
       const folderName = `Cartes_${(schoolInfo.name || 'SukuPass').replace(/[^a-zA-Z0-9]/g, '_')}`;
       const zipFolder = zip.folder(folderName) || zip;
+      let capturedCount = 0;
 
-      // Pour chaque élève, capturer la carte recto (et verso si activé)
+      // Pour chaque élève, capturer la carte recto depuis le DOM (avec respiration UI)
       for (let i = 0; i < studentsToPrint.length; i++) {
         const student = studentsToPrint[i];
         setZipProgress({ current: i + 1, total: studentsToPrint.length });
+        await new Promise(resolve => setTimeout(resolve, 20));
 
         const safeNom = (student.lastName || 'ELEVE').replace(/[^a-zA-Z0-9]/g, '_');
         const safePrenom = (student.firstName || '').replace(/[^a-zA-Z0-9]/g, '_');
         const safeClasse = (student.className || '').replace(/[^a-zA-Z0-9]/g, '_');
         const baseFileName = `${student.matricule ? `${student.matricule}_` : ''}${safeNom}_${safePrenom}_${safeClasse}`.replace(/_+/g, '_');
 
-        // Créer un container temporaire hors-écran avec la carte
-        const tempContainer = document.createElement('div');
-        tempContainer.style.position = 'fixed';
-        tempContainer.style.left = '-9999px';
-        tempContainer.style.top = '-9999px';
-        tempContainer.style.width = '350px';
-        tempContainer.style.height = '205px';
-        tempContainer.style.zIndex = '-100';
-        document.body.appendChild(tempContainer);
-
-        // Trouver la carte dans le DOM si présente, ou cloner
         const existingCard = document.querySelector(`[data-student-id="${student.id}"]`);
         if (existingCard) {
           const canvas = await html2canvas(existingCard as HTMLElement, {
@@ -546,11 +566,19 @@ export default function App({ session, onLogout }: AppProps) {
             allowTaint: false,
             backgroundColor: '#ffffff',
             logging: false,
+            imageTimeout: 800,
           });
           const imgData = canvas.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
           zipFolder.file(`${baseFileName}_recto.png`, imgData, { base64: true });
+          canvas.width = 0;
+          canvas.height = 0;
+          capturedCount++;
         }
-        document.body.removeChild(tempContainer);
+      }
+
+      if (capturedCount === 0) {
+        alert("Impossible de capturer les cartes. Passez en vue « Planche A4 » puis réessayez.");
+        return;
       }
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
@@ -569,13 +597,19 @@ export default function App({ session, onLogout }: AppProps) {
       saveAdminLog(
         session.userId,
         'Export Pack Images ZIP',
-        `Export ZIP de ${studentsToPrint.length} cartes au format image HD`,
+        `Export ZIP de ${capturedCount} cartes au format image HD`,
         schoolInfo.name
       );
     } catch (err) {
       console.error('Erreur export ZIP:', err);
       alert("Erreur lors de la création de l'archive ZIP.");
     } finally {
+      if (zoomWrapper) {
+        zoomWrapper.style.transform = prevZoomTransform;
+      }
+      if (prevViewStyle !== 'sheet') {
+        setPrintViewStyle(prevViewStyle);
+      }
       setIsExportingZip(false);
       setZipProgress(null);
     }
@@ -1796,21 +1830,23 @@ export default function App({ session, onLogout }: AppProps) {
             </div>
           )}
 
-          {/* Mode 2: Printable A4 Sheets Layout (Scaled for phone, full for print) */}
-          <div className={`${printViewStyle === 'cards' ? 'hidden print:block' : 'block'} w-full overflow-x-auto py-4 sm:py-8 print:py-0 px-1 sm:px-6 print:px-0`}>
-            <div
-              className="w-fit min-w-full mx-auto flex flex-col items-center print:!transform-none transition-transform duration-150"
-              style={previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' } : undefined}
-            >
-              <PrintLayout
-                students={studentsToPrint}
-                schoolInfo={schoolInfo}
-                printMode={printMode}
-                cardsPerPage={cardsPerPage}
-                fitToScreen={mobileFitScreen}
-              />
+          {/* Mode 2: Printable A4 Sheets Layout (mounted only when needed to avoid double rendering) */}
+          {(printViewStyle === 'sheet' || isGeneratingPDF || isExportingZip) && (
+            <div className={`${printViewStyle === 'cards' ? 'hidden print:block' : 'block'} w-full overflow-x-auto py-4 sm:py-8 print:py-0 px-1 sm:px-6 print:px-0`}>
+              <div
+                className="print-zoom-wrapper w-fit min-w-full mx-auto flex flex-col items-center print:!transform-none transition-transform duration-150"
+                style={previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: 'top center' } : undefined}
+              >
+                <PrintLayout
+                  students={studentsToPrint}
+                  schoolInfo={schoolInfo}
+                  printMode={printMode}
+                  cardsPerPage={cardsPerPage}
+                  fitToScreen={mobileFitScreen}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Mobile Bottom Navigation Bar */}

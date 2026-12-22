@@ -15,6 +15,7 @@ import {
 import { SchoolInfo, CardColors, COLOR_PRESETS, DEFAULT_CARD_COLORS, Student } from '../types';
 import { IDCard } from './IDCard';
 import { IDCardBack } from './IDCardBack';
+import { compressAssetImage } from '../lib/utils';
 
 interface CardDesignViewProps {
   schoolInfo: SchoolInfo;
@@ -65,30 +66,27 @@ export const CardDesignView: React.FC<CardDesignViewProps> = ({
     }));
   };
 
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setLogoUrl(reader.result as string);
-      reader.readAsDataURL(file);
+      const compressed = await compressAssetImage(file, 320, 0.85);
+      setLogoUrl(compressed);
     }
   };
 
-  const handleSignatureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSignatureChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setSignatureUrl(reader.result as string);
-      reader.readAsDataURL(file);
+      const compressed = await compressAssetImage(file, 320, 0.85);
+      setSignatureUrl(compressed);
     }
   };
 
-  const handleStampChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleStampChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setStampUrl(reader.result as string);
-      reader.readAsDataURL(file);
+      const compressed = await compressAssetImage(file, 320, 0.85);
+      setStampUrl(compressed);
     }
   };
 

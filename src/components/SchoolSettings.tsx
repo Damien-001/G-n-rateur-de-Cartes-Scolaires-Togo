@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SchoolInfo, CardColors, COLOR_PRESETS, DEFAULT_CARD_COLORS } from '../types';
 import { X, Upload, Trash2, Settings, Palette, FileImage, PenTool, Stamp } from 'lucide-react';
+import { compressAssetImage } from '../lib/utils';
 
 interface SchoolSettingsProps {
   schoolInfo: SchoolInfo;
@@ -20,12 +21,9 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
     onClose();
   };
 
-  const handleImageUpload = (field: 'logoUrl' | 'signatureUrl' | 'stampUrl', file: File) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData({ ...formData, [field]: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+  const handleImageUpload = async (field: 'logoUrl' | 'signatureUrl' | 'stampUrl', file: File) => {
+    const compressed = await compressAssetImage(file, 320, 0.85);
+    setFormData(prev => ({ ...prev, [field]: compressed }));
   };
 
   const removeImage = (field: 'logoUrl' | 'signatureUrl' | 'stampUrl') => {

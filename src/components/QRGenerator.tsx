@@ -14,24 +14,24 @@ export const QRGenerator: React.FC<QRGeneratorProps> = ({
   fgColor = '#0f172a',
   bgColor = '#ffffff',
 }) => {
-  // Generate real standard QR Code matrix with error correction level M
+  // Generate real standard QR Code as a single SVG path (500x fewer DOM nodes than individual <rect>s)
   const qrData = useMemo(() => {
     try {
       const qr = QRCode.create(value || 'CARTE-SCOLAIRE', {
         errorCorrectionLevel: 'M',
       });
       const gridSize = qr.modules.size;
-      const matrix: boolean[][] = [];
+      const parts: string[] = [];
       for (let r = 0; r < gridSize; r++) {
-        const row: boolean[] = [];
         for (let c = 0; c < gridSize; c++) {
-          row.push(Boolean(qr.modules.get(r, c)));
+          if (qr.modules.get(r, c)) {
+            parts.push(`M${c},${r}h1v1h-1z`);
+          }
         }
-        matrix.push(row);
       }
-      return { gridSize, matrix };
+      return { gridSize, pathD: parts.join('') };
     } catch {
-      return { gridSize: 0, matrix: [] };
+      return { gridSize: 0, pathD: '' };
     }
   }, [value]);
 
@@ -39,37 +39,23 @@ export const QRGenerator: React.FC<QRGeneratorProps> = ({
     return null;
   }
 
-  const { gridSize, matrix } = qrData;
+  const { gridSize, pathD } = qrData;
 
   return (
-    <svg 
-      width={size} 
-      height={size} 
-      viewBox={`0 0 ${gridSize} ${gridSize}`} 
-      style={{ 
-        backgroundColor: bgColor, 
-        padding: 1.5, 
-        boxSizing: 'border-box', 
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${gridSize} ${gridSize}`}
+      style={{
+        backgroundColor: bgColor,
+        padding: 1.5,
+        boxSizing: 'border-box',
         borderRadius: 3,
         boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-        display: 'block'
+        display: 'block',
       }}
     >
-      {matrix.map((row, r) =>
-        row.map((active, c) => (
-          active ? (
-            <rect
-              key={`${r}-${c}`}
-              x={c}
-              y={r}
-              width={1}
-              height={1}
-              fill={fgColor}
-              shapeRendering="crispEdges"
-            />
-          ) : null
-        ))
-      )}
+      <path d={pathD} fill={fgColor} shapeRendering="crispEdges" />
     </svg>
   );
 };
