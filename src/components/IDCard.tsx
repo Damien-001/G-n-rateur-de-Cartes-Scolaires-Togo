@@ -191,7 +191,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
               <span style={{ fontSize: 12, color: HEADER_TEXT }}>🏫</span>
             </div>
           )}
-          <div style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          <div style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
             <div style={{
               fontSize: 8.5,
               fontWeight: '900',
@@ -212,6 +212,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
               fontWeight: '700',
               letterSpacing: '0.06em',
               lineHeight: 1,
+              whiteSpace: 'nowrap',
             }}>
               RÉPUBLIQUE TOGOLAISE
             </div>
@@ -254,52 +255,12 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
         </div>
       </div>
 
-      {/* Official Togo Flag Strip separator with diagonal security lines overlay */}
-      <div style={{
-        display: 'flex',
-        height: 6.5,
-        width: '100%',
-        position: 'relative',
-        boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-        zIndex: 2,
-      }}>
-        {/* Red Canton with white star */}
-        <div style={{
-          width: 26,
-          height: 6.5,
-          backgroundColor: '#d21034',
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}>
-          <svg viewBox="0 0 10 10" width="4.8" height="4.8" fill="#ffffff">
-            <polygon points="5,1 6,4 9,4 7,6 8,9 5,7 2,9 3,6 1,4 4,4" />
-          </svg>
-        </div>
-        {/* 5 Alternating stripes */}
-        <div style={{
-          flex: 1,
-          height: 6.5,
-          display: 'flex',
-          flexDirection: 'column',
-        }}>
-          <div style={{ flex: 1, backgroundColor: '#006a4e' }} />
-          <div style={{ flex: 1, backgroundColor: '#ffc72c' }} />
-          <div style={{ flex: 1, backgroundColor: '#006a4e' }} />
-          <div style={{ flex: 1, backgroundColor: '#ffc72c' }} />
-          <div style={{ flex: 1, backgroundColor: '#006a4e' }} />
-        </div>
-      </div>
-
       {/* Body Area */}
       <div style={{
         position: 'relative',
         display: 'flex',
         gap: 10,
-        padding: '8px 10px',
-        height: 147,
+        padding: '9px 10px 11px',
         boxSizing: 'border-box',
         flex: 1,
       }}>
@@ -445,6 +406,38 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           }}>
             {student.matricule}
           </div>
+
+          {/* Official Togo Flag occupying full horizontal width under Matricule */}
+          <div style={{
+            width: 68,
+            height: 32,
+            marginTop: 'auto',
+            borderRadius: 4,
+            overflow: 'hidden',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+            boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+            boxSizing: 'border-box',
+            flexShrink: 0,
+          }}>
+            <svg
+              viewBox="0 0 68 32"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              style={{ display: 'block' }}
+            >
+              <rect x="0" y="0" width="68" height="6.4" fill="#006a4e" />
+              <rect x="0" y="6.4" width="68" height="6.4" fill="#ffce00" />
+              <rect x="0" y="12.8" width="68" height="6.4" fill="#006a4e" />
+              <rect x="0" y="19.2" width="68" height="6.4" fill="#ffce00" />
+              <rect x="0" y="25.6" width="68" height="6.4" fill="#006a4e" />
+              <rect x="0" y="0" width="22" height="19.2" fill="#d21034" />
+              <polygon
+                points="11,3.4 12.6,8.2 17.6,8.2 13.6,11.1 15.1,15.8 11,12.9 6.9,15.8 8.4,11.1 4.4,8.2 9.4,8.2"
+                fill="#ffffff"
+              />
+            </svg>
+          </div>
         </div>
 
         {/* Middle Column: Details Grid */}
@@ -542,8 +535,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           </div>
 
           {/* Secure Barcode area at bottom of details */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', width: 75, alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, height: 32, marginBottom: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', width: 80, alignItems: 'center' }}>
               <div style={{ width: '100%', height: 13, overflow: 'hidden', display: 'flex', justifyContent: 'center' }}>
                 <BarcodeGenerator value={student.matricule || '2025-TG-001'} width={0.8} height={13} />
               </div>
@@ -613,16 +606,16 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
             <div style={{ fontSize: 5, fontStyle: 'italic', color: '#94a3b8', fontWeight: '800', marginBottom: 1, lineHeight: 1 }}>CACHET</div>
             <div style={{
-              width: 42,
-              height: 42,
+              width: 46,
+              height: 46,
               borderRadius: '50%',
-              border: '1px dashed #cbd5e1',
-              backgroundColor: '#f8fafc',
+              backgroundColor: 'transparent',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              overflow: 'hidden',
+              overflow: 'visible',
               position: 'relative',
+              margin: '-2px 0',
             }}>
               {schoolInfo.stampUrl ? (
                 <img
@@ -630,10 +623,10 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
                   alt="Cachet"
                   crossOrigin="anonymous"
                   style={{
-                    width: '100%',
-                    height: '100%',
+                    width: '125%',
+                    height: '125%',
                     objectFit: 'contain',
-                    opacity: 0.95,
+                    opacity: 1,
                   }}
                 />
               ) : (

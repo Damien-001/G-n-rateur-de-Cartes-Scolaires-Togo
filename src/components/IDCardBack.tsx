@@ -125,55 +125,58 @@ export const IDCardBack: React.FC<IDCardBackProps> = React.memo(({ student, scho
 
       {/* Main instructions content */}
       <div style={{ 
-        padding: '0 6px',
+        padding: '0 8px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 4,
-        marginTop: 4
+        gap: 5,
+        marginTop: 2,
+        position: 'relative',
+        zIndex: 1
       }}>
         <div style={{ 
-          fontSize: 6.5, 
-          fontWeight: '700', 
-          color: currentColors.headerBg, 
+          fontSize: 9.5, 
+          fontWeight: '800', 
+          color: '#0f172a', 
           textTransform: 'uppercase', 
-          letterSpacing: 0.5,
+          letterSpacing: 0.6,
           textAlign: 'center',
-          lineHeight: 1.1
+          lineHeight: 1.15,
+          marginBottom: 1
         }}>
           Règlement de la Carte Scolaire
         </div>
         
         <p style={{ 
-          fontSize: 5.5, 
+          fontSize: 7.5, 
           color: '#334155', 
           textAlign: 'justify', 
-          lineHeight: 1.3, 
+          lineHeight: 1.35, 
           margin: 0,
           fontWeight: '500'
         }}>
           1. Cette carte est strictement personnelle. Elle doit être présentée à toute réquisition des autorités scolaires ou lors des contrôles d'accès aux examens.
         </p>
         <p style={{ 
-          fontSize: 5.5, 
+          fontSize: 7.5, 
           color: '#334155', 
           textAlign: 'justify', 
-          lineHeight: 1.3, 
+          lineHeight: 1.35, 
           margin: 0,
           fontWeight: '500'
         }}>
           2. L'usage frauduleux ou le prêt de cette carte à un tiers expose son titulaire à des sanctions disciplinaires.
         </p>
         <p style={{ 
-          fontSize: 5.5, 
+          fontSize: 7.5, 
           color: '#475569', 
           textAlign: 'center', 
-          lineHeight: 1.2, 
+          lineHeight: 1.35, 
           margin: '2px 0 0 0',
           fontStyle: 'italic',
           fontWeight: '600'
         }}>
           En cas de perte, veuillez la rapporter au secrétariat de l'école :<br />
-          <strong style={{ color: '#0f172a' }}>{schoolInfo.name || "l'Établissement"}</strong>
+          <strong style={{ color: '#0f172a', fontSize: 8.5, fontStyle: 'normal' }}>{schoolInfo.name || "l'Établissement"}</strong>
         </p>
       </div>
 

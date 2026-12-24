@@ -99,7 +99,6 @@ export const CardDesignView: React.FC<CardDesignViewProps> = ({
         logoUrl: logoUrl || undefined,
         signatureUrl: signatureUrl || undefined,
         stampUrl: stampUrl || undefined,
-    directorTitle: directorTitle.trim() || 'Le Proviseur',
         directorTitle: directorTitle.trim() || 'Le Proviseur',
         cardColors: cardColors
       };
