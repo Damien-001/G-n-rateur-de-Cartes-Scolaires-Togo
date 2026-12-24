@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Building2, 
   ExternalLink,
@@ -248,7 +248,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 <>
                   <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
                     <Settings className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
-                    Paramètres de l'Ã‰tablissement
+                    Paramètres de l'Établissement
                   </h1>
                   <p className="text-xs sm:text-sm text-gray-500 font-medium">Mettez à jour les coordonnées officielles, logo, signature et cachet de l'école.</p>
                 </>
@@ -774,7 +774,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
             <div className="double-bezel-inner p-6 sm:p-8 space-y-6 bg-white">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 pb-4 border-b border-gray-100">
                 <Building2 className="w-5 h-5 text-emerald-600" />
-                Profil de l'Ã‰cole
+                Profil de l'École
               </h2>
 
               <form onSubmit={handleSave} className="space-y-4">
