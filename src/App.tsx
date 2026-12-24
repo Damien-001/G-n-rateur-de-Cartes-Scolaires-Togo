@@ -1219,8 +1219,8 @@ export default function App({ session, onLogout }: AppProps) {
 
     return (
       <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#faf9f6] flex flex-col md:flex-row">
-        {/* Mobile Top Header */}
-        <header className="md:hidden bg-[#f8faf6] border-b border-slate-200/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40 no-print shadow-xs">
+        {/* Mobile / Tablet Top Header - Always visible and fixed */}
+        <header className="bg-[#f8faf6] border-b border-slate-200/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40 no-print shadow-xs shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 bg-emerald-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm">
               <Palette className="w-4 h-4" />
@@ -1260,9 +1260,9 @@ export default function App({ session, onLogout }: AppProps) {
           </div>
         </header>
 
-        {/* Global Sidebar - Fixed on desktop */}
-        <aside className={`hidden md:flex ${isSidebarOpen ? 'md:w-64' : 'md:w-20'
-          } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 shadow-sm transition-[width] duration-300 ease-in-out overflow-x-hidden`}>
+        {/* Global Sidebar - Fixed on all screens */}
+        <aside className={`flex ${isSidebarOpen ? 'w-64' : 'w-20'
+          } h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 shadow-sm transition-[width] duration-300 ease-in-out overflow-x-hidden`}>
           {/* School Logo Section: exact height h-[73px], edge-to-edge border-b */}
           <div className={`h-[73px] flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
             <div className="flex items-center gap-3 min-w-0">
@@ -1849,32 +1849,7 @@ export default function App({ session, onLogout }: AppProps) {
           )}
         </div>
 
-        {/* Mobile Bottom Navigation Bar */}
-        <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-40 md:hidden flex items-center justify-around px-1 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] no-print">
-          {[
-            { id: 'students', label: 'Élèves', icon: Users },
-            { id: 'design', label: 'Design', icon: Palette },
-            { id: 'print', label: 'Imprimer', icon: FileDown },
-            { id: 'settings', label: 'Réglages', icon: Settings },
-            { id: 'billing', label: 'Abonnement', icon: CreditCard },
-          ].map(item => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id as any)}
-                className={`flex flex-col items-center justify-center flex-1 py-1 transition-all cursor-pointer active:scale-95 ${isActive ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-medium hover:text-slate-600'
-                  }`}
-              >
-                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-emerald-50 text-emerald-700' : ''}`}>
-                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-[9px] sm:text-[10px] mt-0.5 tracking-tight truncate max-w-full">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+
 
         {/* Floating Chat Drawer for Support & Payment */}
         <SchoolChatDrawer
