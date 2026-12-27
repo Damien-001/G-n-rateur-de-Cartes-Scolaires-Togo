@@ -1264,24 +1264,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-gray-50 flex flex-col md:flex-row font-sans">
       {/* Mobile Top Header */}
-      <header className="md:hidden bg-[#f8faf6] border-b border-slate-200/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+      <header className="md:hidden h-16 bg-[#f8faf6] border-b border-slate-200 px-4 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 bg-emerald-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm">
+          <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white shrink-0">
             <Shield className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <h2 className="text-xs font-black text-slate-900 truncate leading-tight uppercase tracking-tight">
               Console Admin
             </h2>
-            <p className="text-[8px] text-emerald-700 font-bold uppercase tracking-wider">SukuPass Togo</p>
+            <p className="text-[9px] text-emerald-700 font-bold uppercase tracking-wider">SukuPass Togo</p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-
           <button
             onClick={loadData}
-            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95 shadow-xs"
+            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
             title="Rafraîchir"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -1290,7 +1289,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <button
             onClick={onLogout}
             title="Déconnexion"
-            className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors border border-red-200 cursor-pointer active:scale-95 shadow-xs"
+            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors border border-red-200 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -1299,27 +1298,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Fixed Side Menu Navigation - Desktop Only */}
       <aside className={`hidden md:flex ${isSidebarOpen ? 'md:w-64' : 'md:w-20'
-        } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 border-r border-slate-200 shadow-sm transition-[width] duration-300 ease-in-out overflow-x-hidden`}>
-        {/* Top Logo Section: exact height h-[73px], edge-to-edge border-b */}
-        <div className={`h-[73px] flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
+        } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 border-r border-slate-200 transition-[width] duration-200 ease-out overflow-x-hidden`}>
+        {/* Top Logo Section: exact height h-16, edge-to-edge border-b */}
+        <div className={`h-16 flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white border border-emerald-500/20 shadow-md shadow-emerald-600/10 shrink-0" title={!isSidebarOpen ? "Console Admin - SukuPass Togo" : undefined}>
-              <Shield className="w-5 h-5" />
+            <div className="w-9 h-9 bg-emerald-600 rounded-lg flex items-center justify-center text-white shrink-0" title={!isSidebarOpen ? "Console Admin - SukuPass Togo" : undefined}>
+              <Shield className="w-4 h-4" />
             </div>
             {isSidebarOpen && (
               <div className="min-w-0 flex-1 animate-fadeIn">
                 <h2 className="text-sm font-black text-slate-900 truncate leading-tight uppercase tracking-wider">
                   Console Admin
                 </h2>
-                <p className="text-[9px] text-emerald-700 font-black uppercase tracking-[0.1em] mt-0.5">SukuPass Togo</p>
+                <p className="text-[10px] text-emerald-700 font-bold uppercase tracking-[0.08em]">SukuPass Togo</p>
               </div>
             )}
           </div>
         </div>
 
-        <div className={`py-6 flex-1 flex flex-col justify-between overflow-y-auto overflow-x-hidden ${isSidebarOpen ? 'px-4' : 'px-2'}`}>
+        <div className={`py-5 flex-1 flex flex-col justify-between overflow-y-auto overflow-x-hidden ${isSidebarOpen ? 'px-3.5' : 'px-2'}`}>
           <div>
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {[
                 { id: 'overview', label: 'Supervision Globale', icon: TrendingUp },
                 { id: 'schools', label: 'Écoles Partenaires', icon: Building2 },
@@ -1335,16 +1334,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   <div key={item.id} className="relative group">
                     <button
                       onClick={() => setActiveSubTab(item.id as any)}
-                      className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3.5 py-3' : 'justify-center w-12 h-12 mx-auto'
-                        } rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-[0.98] ${isActive
-                          ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                      className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3 py-2.5' : 'justify-center w-11 h-11 mx-auto'
+                        } rounded-lg text-xs font-bold transition-colors cursor-pointer ${isActive
+                          ? 'bg-emerald-600 text-white'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                         }`}
                     >
                       <div className="relative shrink-0 flex items-center justify-center">
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-4 h-4" />
                         {item.badge && item.badge > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-amber-400 text-slate-950 text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                          <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white tabular-nums">
                             {item.badge}
                           </span>
                         )}
@@ -1353,10 +1352,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     </button>
 
                     {!isSidebarOpen && (
-                      <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xl whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150 transform -translate-x-1 group-hover:translate-x-0">
+                      <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg shadow-lg whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                         {item.label}
                         {item.badge && item.badge > 0 && (
-                          <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] bg-amber-400 text-slate-950 font-black">
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] bg-amber-400 text-slate-950 font-black tabular-nums">
                             {item.badge}
                           </span>
                         )}
@@ -1369,13 +1368,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-slate-200/80 space-y-2">
+          <div className="pt-4 border-t border-slate-200 space-y-2">
             {/* User Profile & Collapse Arrow */}
             <div className="relative group">
               {isSidebarOpen ? (
-                <div className="flex items-center justify-between gap-2.5 px-2">
+                <div className="flex items-center justify-between gap-2.5 px-1.5">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-xs uppercase shrink-0">
+                    <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white text-xs font-black uppercase shrink-0">
                       <span className="leading-none select-none">{session.fullName?.charAt(0) || session.email?.charAt(0) || 'A'}</span>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1385,21 +1384,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </div>
                   <button
                     onClick={toggleSidebar}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-200/80 transition-colors cursor-pointer shrink-0 border border-slate-200/60 shadow-2xs active:scale-95 ml-1"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-200/70 transition-colors cursor-pointer shrink-0 border border-slate-200 ml-1"
                     title="Réduire le menu"
                   >
                     <ChevronLeft className="w-4 h-4 text-slate-500" />
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-center w-12 h-12 mx-auto">
-                  <div className="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-xs uppercase shrink-0">
+                <div className="flex items-center justify-center w-11 h-11 mx-auto">
+                  <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white text-xs font-black uppercase shrink-0">
                     <span className="leading-none select-none">{session.fullName?.charAt(0) || session.email?.charAt(0) || 'A'}</span>
                   </div>
                 </div>
               )}
               {!isSidebarOpen && (
-                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xl whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150 transform -translate-x-1 group-hover:translate-x-0">
+                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg shadow-lg whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   <p className="font-bold">{session.fullName || 'Administrateur'}</p>
                   <p className="text-[10px] text-slate-400 font-normal">{session.email}</p>
                   <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
@@ -1411,14 +1410,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <div className="relative group">
               <button
                 onClick={onLogout}
-                className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3.5 py-2.5' : 'justify-center w-12 h-12 mx-auto'
-                  } rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer`}
+                className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3 py-2' : 'justify-center w-11 h-11 mx-auto'
+                  } rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer`}
               >
                 <LogOut className="w-4 h-4 text-red-600 shrink-0" />
                 {isSidebarOpen && <span>Déconnexion</span>}
               </button>
               {!isSidebarOpen && (
-                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xl whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150 transform -translate-x-1 group-hover:translate-x-0">
+                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg shadow-lg whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   Déconnexion
                   <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
                 </div>
@@ -1427,15 +1426,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
             {/* Collapse/Expand Toggle Arrow Button when collapsed */}
             {!isSidebarOpen && (
-              <div className="relative group pt-1 border-t border-slate-200/60 flex justify-center">
+              <div className="relative group pt-1 border-t border-slate-200 flex justify-center">
                 <button
                   onClick={toggleSidebar}
-                  className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer border border-transparent hover:border-slate-200 active:scale-95"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer border border-transparent hover:border-slate-200"
                   title="Agrandir le menu"
                 >
-                  <ChevronRight className="w-5 h-5 text-slate-600" />
+                  <ChevronRight className="w-4 h-4 text-slate-600" />
                 </button>
-                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xl whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150 transform -translate-x-1 group-hover:translate-x-0">
+                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg shadow-lg whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                   Agrandir le menu
                   <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-4 border-transparent border-r-slate-900" />
                 </div>
@@ -1448,26 +1447,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Main dashboard panels scroll area */}
       <main className="flex-1 min-w-0 md:h-full overflow-y-auto bg-gray-50/50 pb-20 md:pb-8">
 
-        {/* Desktop / Tablet Header toolbar: exact h-[73px], edge-to-edge border-b */}
-        <header className="hidden md:flex bg-white border-b border-slate-200 h-[73px] px-8 justify-between items-center sticky top-0 z-30 shadow-xs shrink-0">
+        {/* Desktop / Tablet Header toolbar: exact h-16, edge-to-edge border-b */}
+        <header className="hidden md:flex bg-white border-b border-slate-200 h-16 px-8 justify-between items-center sticky top-0 z-30 shrink-0">
           <div>
-            <h1 className="text-lg font-black text-gray-900 tracking-tight flex items-center gap-2">
-              <Shield className="w-5 h-5 text-emerald-600" />
+            <h1 className="text-base font-black text-gray-900 tracking-tight flex items-center gap-2">
+              <Shield className="w-4 h-4 text-emerald-600" />
               SaaS Administration Togo
             </h1>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">Monitoring • Validation Mobile Money • Gestion Licences</p>
+            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Monitoring • Validation Mobile Money • Gestion Licences</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="relative">
               <button
                 onClick={() => setIsNotificationDropdownOpen(!isNotificationDropdownOpen)}
-                className="relative p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 hover:text-gray-900 rounded-xl transition-all cursor-pointer"
+                className="relative p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 hover:text-gray-900 rounded-lg transition-colors cursor-pointer"
                 title="Notifications & Activité Récente"
               >
                 <Bell className="w-4 h-4" />
                 {(unreadSchoolMessagesCount > 0 || unreadNewAccountsCount > 0) && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-white animate-pulse">
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-white tabular-nums">
                     {(unreadSchoolMessagesCount + unreadNewAccountsCount) > 9 ? '9+' : (unreadSchoolMessagesCount + unreadNewAccountsCount)}
                   </span>
                 )}
@@ -1475,7 +1474,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
               {/* Notification Floating Menu */}
               {isNotificationDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-fadeIn space-y-3">
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-xl border border-slate-200 p-4 z-50 animate-fadeIn space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <h4 className="text-xs font-black text-slate-900 flex items-center gap-1.5">
                       <Bell className="w-3.5 h-3.5 text-emerald-600" />
@@ -1486,7 +1485,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         setUnreadNewAccountsCount(0);
                         setIsNotificationDropdownOpen(false);
                       }}
-                      className="text-[10px] font-bold text-slate-400 hover:text-slate-600"
+                      className="text-[10px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer"
                     >
                       Fermer
                     </button>
@@ -1495,10 +1494,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   {/* Account Registrations notification item */}
                   <div className="space-y-2 max-h-60 overflow-y-auto">
                     {newAccountNotification ? (
-                      <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 space-y-1">
+                      <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200 space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-black text-emerald-800 uppercase">Nouvelle Inscription</span>
-                          <span className="text-[9px] text-slate-400">{newAccountNotification.time}</span>
+                          <span className="text-[9px] text-slate-400 tabular-nums">{newAccountNotification.time}</span>
                         </div>
                         <p className="text-xs font-bold text-slate-900">{newAccountNotification.name}</p>
                         <p className="text-[10px] text-slate-500">{newAccountNotification.schoolType} à {newAccountNotification.location}</p>
@@ -1508,13 +1507,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             setActiveSubTab('schools');
                             setIsNotificationDropdownOpen(false);
                           }}
-                          className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                          className="mt-1 text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           Voir la fiche école →
                         </button>
                       </div>
                     ) : (
-                      <div className="p-3 bg-slate-50 rounded-xl text-center text-xs text-slate-500">
+                      <div className="p-3 bg-slate-50 rounded-lg text-center text-xs text-slate-500">
                         Aucune nouvelle inscription en attente
                       </div>
                     )}
@@ -1525,11 +1524,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           setActiveSubTab('payments');
                           setIsNotificationDropdownOpen(false);
                         }}
-                        className="p-3 bg-amber-50 hover:bg-amber-100/70 rounded-xl border border-amber-200 cursor-pointer transition-colors space-y-1"
+                        className="p-3 bg-amber-50 hover:bg-amber-100/70 rounded-lg border border-amber-200 cursor-pointer transition-colors space-y-1"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-black text-amber-800 uppercase">Messages Écoles</span>
-                          <span className="px-1.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[9px] font-black">{unreadSchoolMessagesCount} non lus</span>
+                          <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[9px] font-black tabular-nums">{unreadSchoolMessagesCount} non lus</span>
                         </div>
                         <p className="text-xs font-bold text-slate-800">Preuves de paiement et questions reçues</p>
                       </div>
@@ -1542,7 +1541,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         setActiveSubTab('schools');
                         setIsNotificationDropdownOpen(false);
                       }}
-                      className="font-bold text-emerald-700 hover:underline"
+                      className="font-bold text-emerald-700 hover:underline cursor-pointer"
                     >
                       Voir toutes les écoles
                     </button>
@@ -1551,7 +1550,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         setActiveSubTab('analytics');
                         setIsNotificationDropdownOpen(false);
                       }}
-                      className="font-bold text-slate-600 hover:underline"
+                      className="font-bold text-slate-600 hover:underline cursor-pointer"
                     >
                       Voir les statistiques
                     </button>
@@ -1562,16 +1561,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
             <button
               onClick={() => exportSchoolsToCSV(filteredSchools)}
-              className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+              className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Exporter le registre en CSV"
             >
-              <Download className="w-4 h-4 text-emerald-600" />
+              <Download className="w-3.5 h-3.5 text-emerald-600" />
               Export CSV
             </button>
 
             <button
               onClick={loadData}
-              className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 rounded-xl transition-all cursor-pointer active:scale-95"
+              className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 rounded-lg transition-colors cursor-pointer"
               title="Rafraîchir les données"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -1581,17 +1580,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
         {/* New Account Registration Toast Banner */}
         {newAccountNotification && (
-          <div className="mx-8 mt-6 p-4 bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white rounded-2xl shadow-xl flex items-center justify-between border border-emerald-400/50 animate-bounce-once">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/25 flex items-center justify-center text-emerald-300 shrink-0 border border-emerald-400/40 shadow-inner">
-                <Sparkles className="w-6 h-6 animate-pulse text-amber-300" />
+          <div className="mx-4 sm:mx-8 mt-5 p-4 bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-emerald-400/40">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300 shrink-0 border border-emerald-400/30">
+                <Sparkles className="w-5 h-5 text-amber-300" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-400/30 text-emerald-200 border border-emerald-400/40">
+                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-400/25 text-emerald-200 border border-emerald-400/30">
                     🎉 Nouveau Compte Créé !
                   </span>
-                  <span className="text-[10px] text-slate-300 font-medium">({newAccountNotification.time})</span>
+                  <span className="text-[10px] text-slate-300 font-medium tabular-nums">({newAccountNotification.time})</span>
                 </div>
                 <p className="text-sm font-bold text-white mt-1">
                   L'établissement <span className="text-emerald-300 font-black">{newAccountNotification.name}</span> ({newAccountNotification.schoolType} à {newAccountNotification.location}) vient de créer son compte !
@@ -1606,14 +1605,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   setNewAccountNotification(null);
                   setUnreadNewAccountsCount(0);
                 }}
-                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black rounded-xl shadow cursor-pointer transition-all active:scale-95 flex items-center gap-1.5"
+                className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Building2 className="w-3.5 h-3.5" />
                 <span>Voir l'école</span>
               </button>
               <button
                 onClick={() => setNewAccountNotification(null)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                 title="Fermer"
               >
                 <X className="w-4 h-4" />
@@ -1624,22 +1623,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
         {/* Live Chat & Notification Toast Banner */}
         {latestNotification && (
-          <div className="mx-8 mt-6 p-4 bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-2xl shadow-xl flex items-center justify-between border border-emerald-500/40 animate-bounce-once">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 border border-emerald-400/30 shadow-inner">
-                <Bell className="w-5 h-5 animate-pulse" />
+          <div className="mx-4 sm:mx-8 mt-5 p-4 bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-emerald-500/40">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 border border-emerald-400/30">
+                <Bell className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-black text-emerald-300 uppercase tracking-wide">
                     Nouveau Message Direct Reçu
                   </span>
-                  <span className="text-[10px] text-slate-300 font-medium">({latestNotification.time})</span>
+                  <span className="text-[10px] text-slate-300 font-medium tabular-nums">({latestNotification.time})</span>
                 </div>
                 <p className="text-sm font-bold text-white mt-0.5">
                   <span className="text-emerald-300 font-black">{latestNotification.schoolName}</span> : {latestNotification.message}
                   {latestNotification.hasAttachment && (
-                    <span className="ml-2 bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full">
+                    <span className="ml-2 bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded">
                       📎 Reçu Mobile Money Joint
                     </span>
                   )}
@@ -1653,15 +1652,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   setActiveSubTab('payments');
                   setLatestNotification(null);
                 }}
-                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black rounded-xl shadow cursor-pointer transition-all active:scale-95"
+                className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black rounded-lg cursor-pointer transition-colors whitespace-nowrap"
               >
                 Répondre / Voir
               </button>
               <button
                 onClick={() => setLatestNotification(null)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
-                <XCircle className="w-5 h-5" />
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -1674,15 +1673,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           {activeSubTab === 'overview' && (
             <div className="space-y-8 animate-fadeIn">
               {/* Visitor Analytics Shortcut Banner in Overview */}
-              <div className="bg-gradient-to-r from-emerald-950 to-slate-900 text-white rounded-3xl p-5 shadow-sm border border-emerald-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-gradient-to-r from-emerald-950 to-slate-900 text-white rounded-xl p-5 border border-emerald-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-400/30">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-400/30">
                     <BarChart3 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-black flex items-center gap-2">
-                      <span>Statistiques Visiteurs & Fréquentation en Direct</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <h4 className="text-sm font-black">
+                      Statistiques Visiteurs & Fréquentation en Direct
                     </h4>
                     <p className="text-xs text-slate-300 font-medium mt-0.5">
                       Analysez les visites quotidiennes, les appareils (smartphones / PC) et la provenance des directeurs d'école au Togo.
@@ -1691,7 +1689,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 </div>
                 <button
                   onClick={() => setActiveSubTab('analytics')}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
                 >
                   <span>Consulter l'audience</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1699,123 +1697,108 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
 
               {/* Stats Widgets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
-
-                <div className="double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-2 bg-white">
-                    <div className="flex justify-between items-start">
-                      <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Écoles Partenaires</p>
-                      <Building2 className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <p className="text-3xl font-black text-gray-900">{schools.length}</p>
-                    <p className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                      <span>{activeProSchoolsCount} Pro</span> • <span>{freeSchoolsCount} Découverte</span>
-                      {suspendedSchoolsCount > 0 && <span className="text-red-500">• {suspendedSchoolsCount} Suspendue(s)</span>}
-                    </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <p className="text-[11px] font-black text-gray-500 uppercase tracking-wider">Écoles Partenaires</p>
+                    <Building2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   </div>
+                  <p className="text-3xl font-black text-gray-900 tabular-nums">{schools.length}</p>
+                  <p className="text-[11px] text-emerald-700 font-semibold flex items-center flex-wrap gap-1 tabular-nums">
+                    <span>{activeProSchoolsCount} Pro</span> • <span>{freeSchoolsCount} Découverte</span>
+                    {suspendedSchoolsCount > 0 && <span className="text-red-500">• {suspendedSchoolsCount} Suspendue(s)</span>}
+                  </p>
                 </div>
 
-                <div className="double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-2 bg-white">
-                    <div className="flex justify-between items-start">
-                      <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Cartes Élèves Générées</p>
-                      <Users className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <p className="text-3xl font-black text-gray-900">{totalStudents}</p>
-                    <p className="text-[10px] text-gray-400 font-bold">Volume total cumulé sur la plateforme</p>
+                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <p className="text-[11px] font-black text-gray-500 uppercase tracking-wider">Cartes Élèves Générées</p>
+                    <Users className="w-4 h-4 text-emerald-600 shrink-0" />
                   </div>
+                  <p className="text-3xl font-black text-gray-900 tabular-nums">{totalStudents}</p>
+                  <p className="text-[11px] text-gray-500 font-medium">Volume total cumulé sur la plateforme</p>
                 </div>
 
-                <div className="double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-2 bg-white">
-                    <div className="flex justify-between items-start">
-                      <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Abonnements Actifs</p>
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <p className="text-3xl font-black text-gray-900">{activeProSchoolsCount}</p>
-                    <p className="text-[10px] text-emerald-600 font-bold">
-                      Taux de conversion : {schools.length > 0 ? Math.round((activeProSchoolsCount / schools.length) * 100) : 0}%
-                    </p>
+                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <p className="text-[11px] font-black text-gray-500 uppercase tracking-wider">Abonnements Actifs</p>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   </div>
+                  <p className="text-3xl font-black text-gray-900 tabular-nums">{activeProSchoolsCount}</p>
+                  <p className="text-[11px] text-emerald-700 font-semibold tabular-nums">
+                    Taux de conversion : {schools.length > 0 ? Math.round((activeProSchoolsCount / schools.length) * 100) : 0}%
+                  </p>
                 </div>
 
-                <div className="double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-2 bg-white">
-                    <div className="flex justify-between items-start">
-                      <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Revenus Estimés (CFA)</p>
-                      <CreditCard className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <p className="text-2xl font-black text-emerald-800">{estimatedAnnualRevenue.toLocaleString()} F</p>
-                    <p className="text-[10px] text-gray-400 font-bold">Base annuelle active (30k CFA / école)</p>
+                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                  <div className="flex justify-between items-start">
+                    <p className="text-[11px] font-black text-gray-500 uppercase tracking-wider">Revenus Estimés (CFA)</p>
+                    <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
                   </div>
+                  <p className="text-2xl font-black text-emerald-800 tabular-nums">{estimatedAnnualRevenue.toLocaleString()} F</p>
+                  <p className="text-[11px] text-gray-500 font-medium">Base annuelle active (30k CFA / école)</p>
                 </div>
-
               </div>
 
               {/* Split layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-emerald-600" />
+                    Établissements Récemment Enregistrés
+                  </h3>
 
-                <div className="lg:col-span-7 double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-5 bg-white">
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-emerald-600" />
-                      Établissements Récemment Enregistrés
-                    </h3>
-
-                    {isLoading ? (
-                      <div className="py-12 flex justify-center"><div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" /></div>
-                    ) : schools.length === 0 ? (
-                      <p className="text-xs text-gray-500 font-medium text-center py-8">Aucun établissement inscrit pour le moment.</p>
-                    ) : (
-                      <div className="divide-y divide-gray-100">
-                        {schools.slice(0, 5).map((school, i) => (
-                          <div key={i} className="py-3 flex items-center justify-between">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold text-gray-800 truncate">{school.name}</p>
-                              <p className="text-[10px] text-gray-400 font-semibold">{school.location || 'Localisation non définie'} • {school.phone || 'Pas de numéro'}</p>
-                            </div>
-                            <div className="text-right pl-4">
-                              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${school.subscriptionPlan === 'pro'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-100'
-                                : (school.subscriptionPlan === 'suspended' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-amber-50 text-amber-800 border border-amber-100')
-                                }`}>
-                                {school.subscriptionPlan || 'free'}
-                              </span>
-                            </div>
+                  {isLoading ? (
+                    <div className="py-12 flex justify-center"><div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" /></div>
+                  ) : schools.length === 0 ? (
+                    <p className="text-xs text-gray-500 font-medium text-center py-8">Aucun établissement inscrit pour le moment.</p>
+                  ) : (
+                    <div className="divide-y divide-gray-100 border-t border-gray-100">
+                      {schools.slice(0, 5).map((school, i) => (
+                        <div key={i} className="py-3 flex items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-gray-800 truncate">{school.name}</p>
+                            <p className="text-[11px] text-gray-500 font-medium">{school.location || 'Localisation non définie'} • {school.phone || 'Pas de numéro'}</p>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                          <div className="text-right shrink-0">
+                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase ${school.subscriptionPlan === 'pro'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : (school.subscriptionPlan === 'suspended' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-800 border border-amber-200')
+                              }`}>
+                              {school.subscriptionPlan || 'free'}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div className="lg:col-span-5 double-bezel-outer">
-                  <div className="double-bezel-inner p-6 space-y-5 bg-white">
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                      <History className="w-4 h-4 text-emerald-600" />
-                      Activités Récentes (Audit Logs)
-                    </h3>
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                    <History className="w-4 h-4 text-emerald-600" />
+                    Activités Récentes (Audit Logs)
+                  </h3>
 
-                    {activityLogs.length === 0 ? (
-                      <div className="py-8 text-center">
-                        <History className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                        <p className="text-xs text-gray-500 font-medium">Aucune activité récente enregistrée.</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {activityLogs.slice(0, 5).map((log) => (
-                          <div key={log.id} className="text-xs space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-100 overflow-hidden">
-                            <div className="flex justify-between items-center gap-2 min-w-0">
-                              <span className="font-extrabold text-gray-800 truncate max-w-[160px]">{log.schoolName}</span>
-                              <span className="text-[9px] text-gray-400 font-medium shrink-0">{new Date(log.createdAt).toLocaleTimeString()}</span>
-                            </div>
-                            <p className="text-[10px] font-extrabold text-emerald-850 break-words">{log.action}</p>
-                            <p className="text-[10px] text-gray-500 font-semibold leading-relaxed break-words line-clamp-2">{log.details}</p>
+                  {activityLogs.length === 0 ? (
+                    <div className="py-8 text-center">
+                      <History className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                      <p className="text-xs text-gray-500 font-medium">Aucune activité récente enregistrée.</p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-gray-100 border-t border-gray-100">
+                      {activityLogs.slice(0, 5).map((log) => (
+                        <div key={log.id} className="py-3 text-xs space-y-1 overflow-hidden">
+                          <div className="flex justify-between items-center gap-2 min-w-0">
+                            <span className="font-extrabold text-gray-800 truncate max-w-[180px]">{log.schoolName}</span>
+                            <span className="text-[10px] text-gray-400 font-medium shrink-0 tabular-nums">{new Date(log.createdAt).toLocaleTimeString()}</span>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                          <p className="text-[11px] font-bold text-emerald-800 break-words">{log.action}</p>
+                          <p className="text-[11px] text-gray-500 leading-relaxed break-words line-clamp-2">{log.details}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1824,182 +1807,179 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           {/* TAB 2: SCHOOLS LIST */}
           {activeSubTab === 'schools' && (
             <div className="space-y-6 animate-fadeIn">
-              <div className="double-bezel-outer">
-                <div className="double-bezel-inner p-4 bg-white flex flex-col sm:flex-row gap-4 items-center justify-between">
-                  <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:max-w-2xl">
-                    <div className="relative w-full sm:flex-1">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                      <input
-                        type="text"
-                        placeholder="Rechercher par nom, ville, téléphone..."
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 outline-none text-xs font-semibold focus-brand bg-white transition-all"
-                      />
-                    </div>
-                    <div className="relative w-full sm:w-56 shrink-0">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-600 pointer-events-none" />
-                      <select
-                        value={selectedRegion}
-                        onChange={e => setSelectedRegion(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 outline-none text-xs font-semibold focus-brand bg-white appearance-none cursor-pointer"
-                      >
-                        <option value="Toutes les régions">Toutes les régions</option>
-                        {TOGO_REGIONS.map(reg => (
-                          <option key={reg} value={reg}>{reg}</option>
-                        ))}
-                      </select>
-                    </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+                <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full xl:max-w-xl">
+                  <div className="relative w-full sm:flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Rechercher par nom, ville, téléphone..."
+                      value={searchTerm}
+                      onChange={e => setSearchTerm(e.target.value)}
+                      className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 outline-none text-xs font-semibold focus-brand bg-white transition-colors"
+                    />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setIsCreatingSchool(true)}
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer shrink-0 active:scale-95"
+                  <div className="relative w-full sm:w-52 shrink-0">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-600 pointer-events-none" />
+                    <select
+                      value={selectedRegion}
+                      onChange={e => setSelectedRegion(e.target.value)}
+                      className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 outline-none text-xs font-semibold focus-brand bg-white appearance-none cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      Ajouter un Établissement
-                    </button>
-                    <button
-                      onClick={() => exportSchoolsToCSV(filteredSchools)}
-                      className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      CSV
-                    </button>
-                    <button
-                      onClick={handleSyncWithDatabase}
-                      disabled={isLoading}
-                      className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 active:scale-95 disabled:opacity-50"
-                      title="Vérifie la base de données Supabase et supprime automatiquement les anciennes écoles absentes"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-                      Vérifier & Synchroniser BD
-                    </button>
-                    {filteredSchools.length > 0 && (
-                      <button
-                        onClick={handleClearAllSchoolsCache}
-                        className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-                        title="Vider toutes les anciennes écoles du cache local"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Vider Tout
-                      </button>
-                    )}
-                    <button
-                      onClick={loadData}
-                      className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition-all cursor-pointer shrink-0 active:scale-95"
-                      title="Actualiser la liste"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-                    </button>
-                    <span className="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0">
-                      {filteredSchools.length} école(s)
-                    </span>
+                      <option value="Toutes les régions">Toutes les régions</option>
+                      {TOGO_REGIONS.map(reg => (
+                        <option key={reg} value={reg}>{reg}</option>
+                      ))}
+                    </select>
                   </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setIsCreatingSchool(true)}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Ajouter un Établissement
+                  </button>
+                  <button
+                    onClick={() => exportSchoolsToCSV(filteredSchools)}
+                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    CSV
+                  </button>
+                  <button
+                    onClick={handleSyncWithDatabase}
+                    disabled={isLoading}
+                    className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-50 whitespace-nowrap"
+                    title="Vérifie la base de données Supabase et supprime automatiquement les anciennes écoles absentes"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                    Vérifier & Synchroniser BD
+                  </button>
+                  {filteredSchools.length > 0 && (
+                    <button
+                      onClick={handleClearAllSchoolsCache}
+                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      title="Vider toutes les anciennes écoles du cache local"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Vider Tout
+                    </button>
+                  )}
+                  <button
+                    onClick={loadData}
+                    className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors cursor-pointer shrink-0"
+                    title="Actualiser la liste"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                  </button>
+                  <span className="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-2 rounded-lg border border-slate-200 shrink-0 tabular-nums whitespace-nowrap">
+                    {filteredSchools.length} école(s)
+                  </span>
                 </div>
               </div>
 
-              <div className="double-bezel-outer">
-                <div className="double-bezel-inner p-0 bg-white overflow-hidden">
-                  {isLoading ? (
-                    <div className="py-20 flex justify-center"><div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" /></div>
-                  ) : filteredSchools.length === 0 ? (
-                    <div className="py-20 text-center text-xs text-gray-500 font-medium">Aucun établissement ne correspond aux filtres.</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[800px] border-collapse text-left">
-                        <thead>
-                          <tr className="bg-gray-50/80 border-b border-slate-200/70 text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                            <th className="px-6 py-4">Établissement</th>
-                            <th className="px-6 py-4">Région & Contacts</th>
-                            <th className="px-6 py-4">Volume Cartes</th>
-                            <th className="px-6 py-4">Quota Limite</th>
-                            <th className="px-6 py-4">Plan & Statut</th>
-                            <th className="px-6 py-4 text-right">Actions Admin</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 text-xs">
-                          {filteredSchools.map((school) => {
-                            const preassignedKey = licenseKeys.find(k =>
-                              (k.targetSchoolId && k.targetSchoolId === school.userId) ||
-                              (k.targetSchoolName && k.targetSchoolName.toUpperCase() === school.name.toUpperCase()) ||
-                              (k.usedBySchoolId && k.usedBySchoolId === school.userId)
-                            );
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                {isLoading ? (
+                  <div className="py-20 flex justify-center"><div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" /></div>
+                ) : filteredSchools.length === 0 ? (
+                  <div className="py-20 text-center text-xs text-gray-500 font-medium">Aucun établissement ne correspond aux filtres.</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[800px] border-collapse text-left">
+                      <thead>
+                        <tr className="bg-gray-50 border-b border-slate-200 text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                          <th className="px-6 py-3.5">Établissement</th>
+                          <th className="px-6 py-3.5">Région & Contacts</th>
+                          <th className="px-6 py-3.5">Volume Cartes</th>
+                          <th className="px-6 py-3.5">Quota Limite</th>
+                          <th className="px-6 py-3.5">Plan & Statut</th>
+                          <th className="px-6 py-3.5 text-right">Actions Admin</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 text-xs">
+                        {filteredSchools.map((school) => {
+                          const preassignedKey = licenseKeys.find(k =>
+                            (k.targetSchoolId && k.targetSchoolId === school.userId) ||
+                            (k.targetSchoolName && k.targetSchoolName.toUpperCase() === school.name.toUpperCase()) ||
+                            (k.usedBySchoolId && k.usedBySchoolId === school.userId)
+                          );
 
-                            return (
-                              <tr key={school.userId} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-6 py-4">
-                                  <div className="flex items-center gap-2">
-                                    <p className="font-extrabold text-gray-900">{school.name}</p>
-                                    {school.schoolType && (
-                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                                        {school.schoolType}
-                                      </span>
-                                    )}
-                                  </div>
-                                  {(school.managerName || school.managerEmail) && (
-                                    <p className="text-[10px] text-slate-500 font-semibold flex items-center gap-1.5 mt-0.5">
-                                      <User className="w-3 h-3 text-emerald-600 shrink-0" />
-                                      <span>{school.managerName || 'Responsable'}</span>
-                                      {school.managerEmail && <span className="text-slate-400 font-normal">({school.managerEmail})</span>}
-                                    </p>
+                          return (
+                            <tr key={school.userId} className="hover:bg-gray-50/70 transition-colors">
+                              <td className="px-6 py-3.5">
+                                <div className="flex items-center gap-2">
+                                  <p className="font-extrabold text-gray-900">{school.name}</p>
+                                  {school.schoolType && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                      {school.schoolType}
+                                    </span>
                                   )}
-                                  {preassignedKey && (
-                                    <div className="mt-1 flex items-center gap-1.5">
-                                      <span className={`inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded-md border ${preassignedKey.isUsed
-                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                        : 'bg-blue-50 text-blue-800 border-blue-200'
-                                        }`}>
-                                        <Key className="w-2.5 h-2.5 text-emerald-600" />
-                                        {preassignedKey.code}
-                                        {preassignedKey.isUsed ? ' (Active)' : ' (En attente)'}
-                                      </span>
-                                      <button
-                                        onClick={() => handleCopyCode(preassignedKey.code)}
-                                        className="p-1 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded transition-colors cursor-pointer"
-                                        title="Copier la clé"
-                                      >
-                                        {copiedCode === preassignedKey.code ? <CheckCheck className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                                      </button>
-                                    </div>
-                                  )}
-                                </td>
-                                <td className="px-6 py-4 font-semibold text-gray-600">
-                                  <p className="flex items-center gap-1 text-emerald-700 font-bold">
-                                    <MapPin className="w-3 h-3 shrink-0" />
-                                    {school.region || 'Grand Lomé'}
+                                </div>
+                                {(school.managerName || school.managerEmail) && (
+                                  <p className="text-[10px] text-slate-500 font-semibold flex items-center gap-1.5 mt-0.5">
+                                    <User className="w-3 h-3 text-emerald-600 shrink-0" />
+                                    <span>{school.managerName || 'Responsable'}</span>
+                                    {school.managerEmail && <span className="text-slate-400 font-normal">({school.managerEmail})</span>}
                                   </p>
-                                  <p className="text-[10px] text-gray-400">{school.location || 'Localisation N/A'} • {school.phone || 'Tel N/A'}</p>
-                                </td>
-                                <td className="px-6 py-4 font-black text-emerald-850">
-                                  {school.studentCount} cartes
-                                </td>
-                                <td className="px-6 py-4">
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-bold text-gray-700">{school.customQuota || 15} cartes</span>
+                                )}
+                                {preassignedKey && (
+                                  <div className="mt-1 flex items-center gap-1.5">
+                                    <span className={`inline-flex items-center gap-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${preassignedKey.isUsed
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : 'bg-blue-50 text-blue-800 border-blue-200'
+                                      }`}>
+                                      <Key className="w-2.5 h-2.5 text-emerald-600" />
+                                      {preassignedKey.code}
+                                      {preassignedKey.isUsed ? ' (Active)' : ' (En attente)'}
+                                    </span>
                                     <button
-                                      onClick={() => {
-                                        setEditingSchool(school);
-                                        setCustomQuotaVal(school.customQuota || 15);
-                                      }}
-                                      className="p-1 hover:bg-gray-200 text-gray-500 rounded transition-colors cursor-pointer"
-                                      title="Modifier le quota"
+                                      onClick={() => handleCopyCode(preassignedKey.code)}
+                                      className="p-1 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded transition-colors cursor-pointer"
+                                      title="Copier la clé"
                                     >
-                                      <Sliders className="w-3.5 h-3.5" />
+                                      {copiedCode === preassignedKey.code ? <CheckCheck className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                                     </button>
                                   </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                  {(() => {
-                                    const isExpired = school.subscriptionPlan === 'pro' && !!school.subscriptionExpiresAt && new Date(school.subscriptionExpiresAt).getTime() < Date.now();
-                                    if (school.subscriptionPlan === 'pro') {
-                                      if (isExpired) {
-                                        return (
-                                          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-200">
-                                            PRO Expiré
-                                          </span>
-                                        );
-                                      }
+                                )}
+                              </td>
+                              <td className="px-6 py-3.5 font-semibold text-gray-600">
+                                <p className="flex items-center gap-1 text-emerald-700 font-bold">
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  {school.region || 'Grand Lomé'}
+                                </p>
+                                <p className="text-[10px] text-gray-400 tabular-nums">{school.location || 'Localisation N/A'} • {school.phone || 'Tel N/A'}</p>
+                              </td>
+                              <td className="px-6 py-3.5 font-black text-emerald-800 tabular-nums">
+                                {school.studentCount} cartes
+                              </td>
+                              <td className="px-6 py-3.5">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-bold text-gray-700 tabular-nums">{school.customQuota || 15} cartes</span>
+                                  <button
+                                    onClick={() => {
+                                      setEditingSchool(school);
+                                      setCustomQuotaVal(school.customQuota || 15);
+                                    }}
+                                    className="p-1 hover:bg-gray-200 text-gray-500 rounded transition-colors cursor-pointer"
+                                    title="Modifier le quota"
+                                  >
+                                    <Sliders className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                              <td className="px-6 py-3.5">
+                                {(() => {
+                                  const isExpired = school.subscriptionPlan === 'pro' && !!school.subscriptionExpiresAt && new Date(school.subscriptionExpiresAt).getTime() < Date.now();
+                                  if (school.subscriptionPlan === 'pro') {
+                                    if (isExpired) {
+                                      return (
+                                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-200">
+                                          PRO Expiré
+                                        </span>
+                                      );
+                                    }
                                       return (
                                         <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-800 border border-emerald-100">
                                           PRO (Actif)
@@ -2086,10 +2066,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             );
                           })}
                         </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -2143,7 +2122,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   {conv.lastMessage ? (conv.lastMessage.attachmentUrl ? '📎 Preuve reçue' : conv.lastMessage.message) : 'Aucun message pour l\'instant'}
                                 </span>
                                 {conv.unvalidatedReceipt && (
-                                  <span className="bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded animate-pulse">
+                                  <span className="bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded shrink-0">
                                     Reçu à valider
                                   </span>
                                 )}
@@ -2271,7 +2250,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => scrollToChatBottom(true)}
-                                    className="pointer-events-auto px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-full shadow-lg flex items-center gap-1.5 transition-all cursor-pointer animate-bounce-once"
+                                    className="pointer-events-auto px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-full shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
                                   >
                                     <ArrowDown className="w-3.5 h-3.5" />
                                     <span>Nouveaux messages</span>
@@ -3606,7 +3585,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                               </span>
                             ) : platformSettings.demoVideoUrl ? (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 Active sur la vitrine
                               </span>
                             ) : (
@@ -4066,18 +4045,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Modal Edit Custom Quota */}
       {editingSchool && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-5">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl border border-slate-200 space-y-5">
             <h3 className="text-sm font-black text-gray-900">Modifier Quota d'Élèves : {editingSchool.name}</h3>
             <input
               type="number"
               value={customQuotaVal}
               onChange={e => setCustomQuotaVal(parseInt(e.target.value) || 15)}
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-300 font-bold text-sm outline-none focus:border-emerald-500"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 font-bold text-sm outline-none focus:border-emerald-500 tabular-nums"
             />
             <div className="flex justify-end gap-2">
-              <button onClick={() => setEditingSchool(null)} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-xs font-bold transition-colors cursor-pointer">Annuler</button>
-              <button onClick={handleSaveCustomQuota} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition-colors cursor-pointer">Enregistrer</button>
+              <button onClick={() => setEditingSchool(null)} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-bold transition-colors cursor-pointer">Annuler</button>
+              <button onClick={handleSaveCustomQuota} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-black transition-colors cursor-pointer">Enregistrer</button>
             </div>
           </div>
         </div>
@@ -4086,10 +4065,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Modal Zoom Attachment Image */}
       {previewImageUrl && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn cursor-pointer"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn cursor-pointer"
           onClick={() => setPreviewImageUrl(null)}
         >
-          <div className="relative max-w-2xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+          <div className="relative max-w-2xl w-full bg-white rounded-xl overflow-hidden shadow-xl" onClick={e => e.stopPropagation()}>
             <div className="p-4 bg-gray-900 text-white flex items-center justify-between">
               <span className="text-xs font-bold flex items-center gap-1.5">
                 <Paperclip className="w-4 h-4 text-emerald-400" />
@@ -4103,7 +4082,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </button>
             </div>
             <div className="p-2 bg-gray-100 flex justify-center max-h-[75vh] overflow-auto">
-              <img src={previewImageUrl} alt="Reçu agrandi" className="max-h-[70vh] object-contain rounded-xl shadow-md" />
+              <img src={previewImageUrl} alt="Reçu agrandi" className="max-h-[70vh] object-contain rounded-lg" />
             </div>
           </div>
         </div>
@@ -4111,12 +4090,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Modal Création Directe d'Établissement */}
       {isCreatingSchool && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200/80 space-y-6">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-xl p-6 sm:p-7 max-w-lg w-full shadow-xl border border-slate-200 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                  <Building2 className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center font-bold">
+                  <Building2 className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-slate-900">Ajouter un Établissement</h3>
@@ -4262,12 +4241,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* DIRECT 1-CLICK ACTIVATION MODAL */}
       {activatingSchool && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200/80 space-y-5 animate-scaleUp">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700 shadow-xs">
-                  <Zap className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                  <Zap className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-slate-900">Validation de Paiement & Activation Directe</h3>
@@ -4276,17 +4255,17 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
               <button
                 onClick={() => setActivatingSchool(null)}
-                className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors cursor-pointer"
+                className="p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* School Details Card */}
-            <div className="p-4 bg-emerald-50/50 border border-emerald-200/70 rounded-2xl space-y-2">
+            <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-lg space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-850">Établissement Bénéficiaire</span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">Établissement Bénéficiaire</span>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
                   {activatingSchool.currentPlan === 'suspended' ? 'Suspendu' : 'Plan Découverte'}
                 </span>
               </div>
@@ -4385,7 +4364,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       )}
 
       {/* Mobile Bottom Navigation Bar for Admin */}
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-40 md:hidden flex items-center justify-around px-1 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 md:hidden flex items-center justify-around px-1">
         {[
           { id: 'overview', label: 'Supervision', icon: TrendingUp },
           { id: 'schools', label: 'Écoles', icon: Building2 },
@@ -4400,18 +4379,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <button
               key={item.id}
               onClick={() => setActiveSubTab(item.id as any)}
-              className={`relative flex flex-col items-center justify-center flex-1 py-1 transition-all cursor-pointer active:scale-95 ${isActive ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-medium hover:text-slate-600'
+              className={`relative flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${isActive ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-medium hover:text-slate-600'
                 }`}
             >
-              <div className={`p-1 rounded-xl transition-all relative ${isActive ? 'bg-emerald-50 text-emerald-700' : ''}`}>
+              <div className={`p-1.5 rounded-lg transition-colors relative ${isActive ? 'bg-emerald-50 text-emerald-700' : ''}`}>
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 {item.badge && item.badge > 0 ? (
-                  <span className="absolute -top-1 -right-1.5 bg-amber-400 text-slate-950 text-[8px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center border border-white">
+                  <span className="absolute -top-0.5 -right-1 bg-amber-400 text-slate-950 text-[8px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center border border-white tabular-nums">
                     {item.badge}
                   </span>
                 ) : null}
               </div>
-              <span className="text-[9px] sm:text-[10px] mt-0.5 tracking-tight truncate max-w-full">{item.label}</span>
+              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-full">{item.label}</span>
             </button>
           );
         })}

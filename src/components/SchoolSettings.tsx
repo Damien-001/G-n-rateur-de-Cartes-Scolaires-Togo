@@ -35,16 +35,17 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all duration-300">
-      <div className="double-bezel-outer w-full max-w-4xl overflow-hidden shadow-2xl">
-        <div className="double-bezel-inner overflow-hidden max-h-[90vh] flex flex-col bg-white">
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 transition-colors duration-200">
+      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
           {/* Header */}
-          <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-emerald-50/50">
-            <div className="flex items-center gap-3">
-              <Settings className="w-6 h-6 text-emerald-800" />
-              <h2 className="text-xl font-bold text-emerald-800">Paramètres de l'École</h2>
+          <div className="h-16 px-6 border-b border-slate-200 flex justify-between items-center bg-emerald-50/50 shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-600/10 border border-emerald-200 flex items-center justify-center shrink-0">
+                <Settings className="w-4 h-4 text-emerald-800" />
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-emerald-800">Paramètres de l'École</h2>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-emerald-100/50 rounded-full transition-colors cursor-pointer">
+            <button onClick={onClose} className="p-2 hover:bg-emerald-100/70 rounded-lg transition-colors cursor-pointer" aria-label="Fermer">
               <X className="w-5 h-5 text-emerald-800" />
             </button>
           </div>
@@ -78,27 +79,27 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
               </h3>
 
               {/* Logo */}
-              <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg">
                 <label className="block text-sm font-semibold text-gray-700 mb-3">Logo de l'école</label>
                 <div className="flex items-center gap-4">
-                  <div className="relative w-20 h-20 bg-white rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <div className="relative w-20 h-20 bg-white rounded-lg border border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
                     {formData.logoUrl ? (
                       <>
                         <img src={formData.logoUrl} alt="Logo" className="w-full h-full object-contain p-1" />
                         <button
                           type="button"
                           onClick={() => removeImage('logoUrl')}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow transition-colors"
+                          className="absolute top-1 right-1 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-md flex items-center justify-center transition-colors cursor-pointer"
                           title="Supprimer le logo"
                         >
                           <X className="w-3 h-3" />
                         </button>
                       </>
                     ) : (
-                      <Upload className="w-8 h-8 text-gray-400" />
+                      <Upload className="w-6 h-6 text-gray-400" />
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="file"
                       accept="image/*"
@@ -106,38 +107,38 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
                         const file = e.target.files?.[0];
                         if (file) handleImageUpload('logoUrl', file);
                       }}
-                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-all cursor-pointer"
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-colors cursor-pointer"
                     />
-                    <p className="mt-1 text-xs text-gray-500">Format recommandé: PNG ou SVG, fond transparent</p>
+                    <p className="mt-1.5 text-xs text-gray-500">Format recommandé: PNG ou SVG, fond transparent</p>
                   </div>
                 </div>
               </div>
 
               {/* Signature */}
-              <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg">
                 <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                  <PenTool className="w-4 h-4" />
+                  <PenTool className="w-4 h-4 text-emerald-700" />
                   Signature du Proviseur
                 </label>
                 <div className="flex items-center gap-4">
-                  <div className="relative w-24 h-16 bg-white rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <div className="relative w-24 h-16 bg-white rounded-lg border border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
                     {formData.signatureUrl ? (
                       <>
                         <img src={formData.signatureUrl} alt="Signature" className="w-full h-full object-contain p-1" />
                         <button
                           type="button"
                           onClick={() => removeImage('signatureUrl')}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow transition-colors"
+                          className="absolute top-1 right-1 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-md flex items-center justify-center transition-colors cursor-pointer"
                           title="Supprimer la signature"
                         >
                           <X className="w-3 h-3" />
                         </button>
                       </>
                     ) : (
-                      <PenTool className="w-6 h-6 text-gray-400" />
+                      <PenTool className="w-5 h-5 text-gray-400" />
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="file"
                       accept="image/*"
@@ -145,38 +146,38 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
                         const file = e.target.files?.[0];
                         if (file) handleImageUpload('signatureUrl', file);
                       }}
-                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-all cursor-pointer"
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-colors cursor-pointer"
                     />
-                    <p className="mt-1 text-xs text-gray-500">Format recommandé: PNG avec fond transparent</p>
+                    <p className="mt-1.5 text-xs text-gray-500">Format recommandé: PNG avec fond transparent</p>
                   </div>
                 </div>
               </div>
 
               {/* Cachet */}
-              <div className="bg-gray-50 p-4 rounded-lg">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg">
                 <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                  <Stamp className="w-4 h-4" />
+                  <Stamp className="w-4 h-4 text-emerald-700" />
                   Cachet de l'école
                 </label>
                 <div className="flex items-center gap-4">
-                  <div className="relative w-20 h-20 bg-white rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <div className="relative w-20 h-20 bg-white rounded-full border border-dashed border-gray-300 flex items-center justify-center overflow-hidden flex-shrink-0">
                     {formData.stampUrl ? (
                       <>
                         <img src={formData.stampUrl} alt="Cachet" className="w-full h-full object-contain p-1" />
                         <button
                           type="button"
                           onClick={() => removeImage('stampUrl')}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow transition-colors"
+                          className="absolute top-1 right-1 w-5 h-5 bg-red-500 hover:bg-red-600 text-white rounded-md flex items-center justify-center transition-colors cursor-pointer"
                           title="Supprimer le cachet"
                         >
                           <X className="w-3 h-3" />
                         </button>
                       </>
                     ) : (
-                      <Stamp className="w-8 h-8 text-gray-400" />
+                      <Stamp className="w-6 h-6 text-gray-400" />
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <input
                       type="file"
                       accept="image/*"
@@ -184,9 +185,9 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
                         const file = e.target.files?.[0];
                         if (file) handleImageUpload('stampUrl', file);
                       }}
-                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-all cursor-pointer"
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:brand-50 file:brand-text hover:file:bg-brand-50 transition-colors cursor-pointer"
                     />
-                    <p className="mt-1 text-xs text-gray-500">Format recommandé: PNG circulaire avec fond transparent</p>
+                    <p className="mt-1.5 text-xs text-gray-500">Format recommandé: PNG circulaire avec fond transparent</p>
                   </div>
                 </div>
               </div>
@@ -202,13 +203,13 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
               {/* Presets */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">Thèmes prédéfinis</label>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {COLOR_PRESETS.map((preset) => (
                     <button
                       key={preset.name}
                       type="button"
                       onClick={() => applyColorPreset(preset.colors)}
-                      className="p-3 rounded-lg border-2 border-gray-200 hover-border-brand transition-colors group"
+                      className="p-3 rounded-lg border border-slate-200 hover-border-brand transition-colors group cursor-pointer text-left"
                       title={`Appliquer le thème ${preset.name}`}
                     >
                       <div className="flex items-center gap-2 mb-2">
@@ -282,17 +283,17 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
             </div>
 
             {/* Boutons */}
-            <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
+            <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-3 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50 transition-colors"
+                className="px-5 py-2.5 rounded-lg border border-slate-200 text-gray-700 font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="px-6 py-3 rounded-lg btn-primary"
+                className="px-5 py-2.5 rounded-lg btn-primary cursor-pointer"
               >
                 Enregistrer
               </button>
@@ -301,6 +302,5 @@ export const SchoolSettings: React.FC<SchoolSettingsProps> = ({ schoolInfo, onUp
         </div>
       </div>
     </div>
-  </div>
   );
 };
