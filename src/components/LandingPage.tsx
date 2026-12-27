@@ -520,61 +520,57 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartAuth, onStartOf
             </div>
           </div>
 
-          {/* Right Column: Floating Recto & Verso ID Cards with Animated Rectangular Badges */}
+          {/* Right Column: Floating Recto & Verso ID Cards with Rounded Overlapping Pills */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col items-center gap-4 sm:gap-5 relative"
+            className="lg:col-span-5 flex flex-col items-center gap-6 sm:gap-7 py-4 relative"
           >
-            {/* Top Floating Rectangular Badge */}
-            <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="self-center sm:self-end sm:mr-2 xl:mr-3 z-20 bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 shadow-lg shadow-emerald-950/10 flex items-center gap-2.5 text-xs"
-            >
-              <span className="w-7 h-7 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                <QrCode className="w-4 h-4 text-emerald-600" />
-              </span>
-              <span className="font-semibold text-slate-800 whitespace-nowrap">
-                QR Code Sécurisé Actif
-              </span>
-            </motion.div>
-
-            {/* Floating Recto Card */}
+            {/* Floating Recto Card + Top-Right Pill */}
             <motion.div
               animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
-              className="scale-[0.84] sm:scale-95 xl:scale-100 origin-center relative z-10"
+              transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+              className="relative scale-[0.84] sm:scale-95 xl:scale-100 origin-center z-10"
             >
-              <div className="shadow-xl shadow-emerald-950/12 rounded-lg overflow-hidden bg-white border border-gray-200/80">
+              <div className="shadow-xl shadow-emerald-950/12 rounded-xl overflow-hidden bg-white border border-gray-200/80">
                 <IDCard student={dummyStudent} schoolInfo={dummySchool} showCuttingMarks={false} />
               </div>
+
+              {/* Top-Right Rounded Pill */}
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -top-4 -right-3 sm:-right-8 z-20 bg-white border border-emerald-200/90 rounded-full px-4 py-2 shadow-lg shadow-emerald-950/10 flex items-center gap-2 text-xs whitespace-nowrap"
+              >
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="font-bold text-slate-900">
+                  QR Code Sécurisé Actif
+                </span>
+              </motion.div>
             </motion.div>
 
-            {/* Floating Verso Card */}
+            {/* Floating Verso Card + Bottom-Left Pill */}
             <motion.div
               animate={{ y: [0, 6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-              className="scale-[0.84] sm:scale-95 xl:scale-100 origin-center -mt-3 sm:-mt-1 xl:mt-0 relative z-10"
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              className="relative scale-[0.84] sm:scale-95 xl:scale-100 origin-center -mt-4 sm:-mt-2 xl:mt-0 z-10"
             >
-              <div className="shadow-xl shadow-emerald-950/12 rounded-lg overflow-hidden bg-white border border-gray-200/80">
+              <div className="shadow-xl shadow-emerald-950/12 rounded-xl overflow-hidden bg-white border border-gray-200/80">
                 <IDCardBack student={dummyStudent} schoolInfo={dummySchool} />
               </div>
-            </motion.div>
 
-            {/* Bottom Floating Rectangular Badge */}
-            <motion.div
-              animate={{ y: [0, 7, 0] }}
-              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-              className="self-center sm:self-start sm:ml-2 xl:ml-3 z-20 bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 shadow-lg shadow-emerald-950/10 flex items-center gap-2.5 text-xs"
-            >
-              <span className="w-7 h-7 rounded-md bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              </span>
-              <span className="font-semibold text-emerald-800 whitespace-nowrap">
-                Planches PDF A4 Prêtes
-              </span>
+              {/* Bottom-Left Rounded Pill */}
+              <motion.div
+                animate={{ y: [0, 5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
+                className="absolute -bottom-4 -left-3 sm:-left-8 z-20 bg-[#0d4a3a] border border-emerald-800/80 rounded-full px-4 py-2 shadow-lg shadow-emerald-950/20 flex items-center gap-2 text-xs whitespace-nowrap"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                <span className="font-semibold text-white">
+                  Planches PDF A4 Prêtes
+                </span>
+              </motion.div>
             </motion.div>
           </motion.div>
         </div>
