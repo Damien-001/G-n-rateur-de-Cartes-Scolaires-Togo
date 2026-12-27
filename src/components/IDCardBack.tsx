@@ -20,18 +20,18 @@ export const IDCardBack: React.FC<IDCardBackProps> = React.memo(({ student, scho
   return (
     <div
       style={{
-        width: 350,
-        height: 205,
+        width: '8.6cm',
+        height: '5.6cm',
         position: 'relative',
         backgroundColor: '#ffffff',
         borderRadius: 0,
-        border: '1.25px solid #d1d5db',
+        border: '1px solid #d1d5db',
         boxSizing: 'border-box',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: 8,
+        padding: '8px 10px',
         fontFamily: '"Outfit", sans-serif',
         userSelect: 'none',
         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
@@ -69,8 +69,8 @@ export const IDCardBack: React.FC<IDCardBackProps> = React.memo(({ student, scho
           <svg width="100%" height="100%" opacity={bgOpacity * 1.2} fill="none">
             <circle cx="0" cy="0" r="100" stroke={currentColors.headerBg} strokeWidth="1" />
             <circle cx="0" cy="0" r="95" stroke={currentColors.headerBg} strokeWidth="0.5" strokeDasharray="1,2" />
-            <circle cx="350" cy="142" r="80" stroke={currentColors.headerBg} strokeWidth="1" />
-            <circle cx="350" cy="142" r="75" stroke={currentColors.headerBg} strokeWidth="0.5" strokeDasharray="1,2" />
+            <circle cx="325" cy="142" r="80" stroke={currentColors.headerBg} strokeWidth="1" />
+            <circle cx="325" cy="142" r="75" stroke={currentColors.headerBg} strokeWidth="0.5" strokeDasharray="1,2" />
           </svg>
         )}
 

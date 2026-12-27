@@ -387,8 +387,8 @@ export default function App({ session, onLogout }: AppProps) {
     }));
 
     scaleWrappers.forEach(w => {
-      w.style.width = '794px';
-      w.style.height = '1123px';
+      w.style.width = '210mm';
+      w.style.height = '297mm';
       if (w.firstElementChild) {
         (w.firstElementChild as HTMLElement).style.transform = 'none';
       }

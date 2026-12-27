@@ -183,7 +183,7 @@ html {
   }
 
   .a4-page-scale-wrapper {
-    width: 794px !important;
+    width: 210mm !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -192,17 +192,18 @@ html {
 
   .a4-page-scale-wrapper > div {
     transform: none !important;
-    width: 794px !important;
-    height: 1123px !important;
+    width: 210mm !important;
+    height: 297mm !important;
   }
 
   .a4-page {
     box-shadow: none !important;
     margin: 0 !important;
-    padding: 20px 22px !important;
+    padding: 0 !important;
     border: none !important;
-    width: 794px !important;
-    min-height: 1123px !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
     page-break-after: always;
     break-after: page;
   }

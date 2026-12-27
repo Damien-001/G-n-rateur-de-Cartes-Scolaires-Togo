@@ -51,15 +51,16 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
       key="back-common-0"
       className="a4-page print-page"
       style={{
-        width: 794,
-        height: 1123,
+        width: '210mm',
+        height: '297mm',
         backgroundColor: '#ffffff',
         boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
         margin: '0 auto 32px auto',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-start',
-        padding: cardsPerPage === 10 ? '16px 22px' : '65px 22px',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 0,
         boxSizing: 'border-box',
         position: 'relative',
         pageBreakAfter: 'always',
@@ -67,12 +68,13 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
     >
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gridTemplateRows: `repeat(${rows}, auto)`,
-        gap: cardsPerPage === 10 ? '16px 22px' : '20px 22px',
+        gridTemplateColumns: '8.6cm 8.6cm',
+        gridTemplateRows: `repeat(${rows}, 5.6cm)`,
+        columnGap: '8mm',
+        rowGap: cardsPerPage === 10 ? '2mm' : '6mm',
       }}>
         {Array.from({ length: cardsPerPage }).map((_, i) => (
-          <div key={`common-back-slot-${i}`} style={{ display: 'flex', justifyContent: 'center' }}>
+          <div key={`common-back-slot-${i}`} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <IDCardBack student={referenceStudent} schoolInfo={schoolInfo} />
           </div>
         ))}
@@ -99,8 +101,8 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
             style={{
               transform: `scale(${autoScale})`,
               transformOrigin: 'top left',
-              width: 794,
-              height: 1123,
+              width: '210mm',
+              height: '297mm',
             }}
           >
             {pageEl}
@@ -120,15 +122,16 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
             key={`front-${pageIdx}`}
             className="a4-page print-page"
             style={{
-              width: 794,
-              height: 1123,
+              width: '210mm',
+              height: '297mm',
               backgroundColor: '#ffffff',
               boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05)',
               margin: '0 auto 32px auto',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'flex-start',
-              padding: cardsPerPage === 10 ? '16px 22px' : '65px 22px', // Centrage vertical pour 10 cartes
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 0,
               boxSizing: 'border-box',
               position: 'relative',
               pageBreakAfter: 'always',
@@ -136,19 +139,20 @@ export const PrintLayout: React.FC<PrintLayoutProps> = React.memo(({
           >
             <div style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gridTemplateRows: `repeat(${rows}, auto)`,
-              gap: cardsPerPage === 10 ? '16px 22px' : '20px 22px',
+              gridTemplateColumns: '8.6cm 8.6cm',
+              gridTemplateRows: `repeat(${rows}, 5.6cm)`,
+              columnGap: '8mm',
+              rowGap: cardsPerPage === 10 ? '2mm' : '6mm',
             }}>
               {pageStudents.map((student) => (
-                <div key={`front-${student.id}`} style={{ display: 'flex', justifyContent: 'center' }}>
+                <div key={`front-${student.id}`} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                   <div data-student-id={student.id}>
                     <IDCard student={student} schoolInfo={schoolInfo} />
                   </div>
                 </div>
               ))}
               {Array.from({ length: cardsPerPage - pageStudents.length }).map((_, i) => (
-                <div key={`empty-front-${i}`} style={{ width: 350, height: 205, visibility: 'hidden' }} />
+                <div key={`empty-front-${i}`} style={{ width: '8.6cm', height: '5.6cm', visibility: 'hidden' }} />
               ))}
             </div>
           </div>

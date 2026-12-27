@@ -64,8 +64,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
       backgroundColor: '#ffffff',
       border: '1px solid #e2e8f0',
       overflow: 'hidden',
-      width: '350px',
-      height: '205px',
+      width: '8.6cm',
+      height: '5.6cm',
       fontFamily: "'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       boxSizing: 'border-box',
       display: 'flex',
@@ -80,12 +80,12 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
         overflow: 'hidden',
         backgroundColor: HEADER_BG,
         color: HEADER_TEXT,
-        padding: '5px 10px',
+        padding: '5px 9px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 8,
-        height: 48,
+        gap: 6,
+        height: 46,
         boxSizing: 'border-box',
         zIndex: 2,
       }}>
@@ -259,8 +259,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
       <div style={{
         position: 'relative',
         display: 'flex',
-        gap: 10,
-        padding: '9px 10px 11px',
+        gap: 8,
+        padding: '8px 9px 11px',
         boxSizing: 'border-box',
         flex: 1,
       }}>
@@ -297,8 +297,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
             <svg width="100%" height="100%" opacity={bgOpacity * 1.2} fill="none">
               <circle cx="0" cy="0" r="100" stroke={HEADER_BG} strokeWidth="1" />
               <circle cx="0" cy="0" r="95" stroke={HEADER_BG} strokeWidth="0.5" strokeDasharray="1,2" />
-              <circle cx="350" cy="142" r="80" stroke={HEADER_BG} strokeWidth="1" />
-              <circle cx="350" cy="142" r="75" stroke={HEADER_BG} strokeWidth="0.5" strokeDasharray="1,2" />
+              <circle cx="325" cy="142" r="80" stroke={HEADER_BG} strokeWidth="1" />
+              <circle cx="325" cy="142" r="75" stroke={HEADER_BG} strokeWidth="0.5" strokeDasharray="1,2" />
             </svg>
           )}
 
@@ -333,14 +333,14 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          width: 68,
+          width: 62,
           flexShrink: 0,
           zIndex: 1,
         }}>
           {/* Photo frame with double-bezel borders */}
           <div style={{
-            width: 68,
-            height: 80,
+            width: 62,
+            height: 76,
             backgroundColor: '#f8fafc',
             border: '1px solid #e2e8f0',
             borderRadius: 6,
@@ -395,7 +395,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
             letterSpacing: '0.05em',
             textAlign: 'center',
             lineHeight: 1,
-            width: 68,
+            width: 62,
             boxSizing: 'border-box',
             marginTop: 5,
             fontFamily: "'Courier New', Courier, monospace",
@@ -409,8 +409,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
 
           {/* Official Togo Flag occupying full horizontal width under Matricule */}
           <div style={{
-            width: 68,
-            height: 32,
+            width: 62,
+            height: 30,
             marginTop: 'auto',
             borderRadius: 4,
             overflow: 'hidden',
@@ -535,10 +535,10 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           </div>
 
           {/* Secure Barcode area at bottom of details */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, height: 32, marginBottom: 0 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', width: 80, alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 32, marginBottom: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', width: 74, alignItems: 'center' }}>
               <div style={{ width: '100%', height: 13, overflow: 'hidden', display: 'flex', justifyContent: 'center' }}>
-                <BarcodeGenerator value={student.matricule || '2025-TG-001'} width={0.8} height={13} />
+                <BarcodeGenerator value={student.matricule || '2025-TG-001'} width={0.75} height={13} />
               </div>
               <div style={{ fontSize: 4.5, color: '#94a3b8', fontFamily: 'monospace', letterSpacing: 0.5, textAlign: 'center', marginTop: 1, lineHeight: 1 }}>
                 * {student.matricule || 'STUDENT'} *
@@ -547,7 +547,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
             
             {/* Dynamic Security QR Code & Micro Hologram */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-              <QRGenerator value={student.matricule ? `MEPST-TG|${student.matricule}|${student.lastName}|${student.firstName}|${student.gender || 'M'}|${student.className}` : 'PREVIEW'} size={25} fgColor="#0f172a" />
+              <QRGenerator value={student.matricule ? `MEPST-TG|${student.matricule}|${student.lastName}|${student.firstName}|${student.gender || 'M'}|${student.className}` : 'PREVIEW'} size={24} fgColor="#0f172a" />
               
               {/* Micro Hologram sticker next to it */}
               <div style={{
@@ -571,7 +571,7 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
 
         {/* Right Column: Expiration, Stamp & Signature */}
         <div style={{
-          width: 78,
+          width: 72,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -606,8 +606,8 @@ export const IDCard: React.FC<IDCardProps> = React.memo(({ student, schoolInfo, 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
             <div style={{ fontSize: 5, fontStyle: 'italic', color: '#94a3b8', fontWeight: '800', marginBottom: 1, lineHeight: 1 }}>CACHET</div>
             <div style={{
-              width: 46,
-              height: 46,
+              width: 44,
+              height: 44,
               borderRadius: '50%',
               backgroundColor: 'transparent',
               display: 'flex',

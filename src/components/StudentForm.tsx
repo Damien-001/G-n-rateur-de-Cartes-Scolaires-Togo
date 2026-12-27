@@ -835,7 +835,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
 
         <div className="mt-2 lg:mt-4 px-4 py-3 bg-emerald-50/30 rounded-2xl border border-emerald-100/40 max-w-md lg:max-w-[280px] w-full shrink-0">
           <p className="text-[10px] text-emerald-850 font-bold leading-relaxed text-center">
-            Note : Les dimensions réelles de la carte (85x54mm) seront respectées lors de l'impression.
+            Note : Les dimensions réelles de la carte (8,6 x 5,6 cm) seront respectées lors de l'impression.
           </p>
         </div>
       </div>
