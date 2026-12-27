@@ -1262,19 +1262,19 @@ export default function App({ session, onLogout }: AppProps) {
 
         {/* Global Sidebar - Fixed on all screens */}
         <aside className={`flex ${isSidebarOpen ? 'w-64' : 'w-20'
-          } h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 shadow-sm transition-[width] duration-300 ease-in-out overflow-x-hidden`}>
-          {/* School Logo Section: exact height h-[73px], edge-to-edge border-b */}
-          <div className={`h-[73px] flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
+          } h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 transition-[width] duration-200 ease-out overflow-x-hidden`}>
+          {/* School Logo Section: exact height h-16, edge-to-edge border-b */}
+          <div className={`h-16 flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white border border-emerald-500/20 shadow-md shadow-emerald-600/10 shrink-0" title={!isSidebarOpen ? schoolInfo.name : undefined}>
-                <Palette className="w-5 h-5" />
+              <div className="w-9 h-9 bg-emerald-600 rounded-lg flex items-center justify-center text-white shrink-0" title={!isSidebarOpen ? schoolInfo.name : undefined}>
+                <Palette className="w-4 h-4" />
               </div>
               {isSidebarOpen && (
-                <div className="min-w-0 flex-1 animate-fadeIn">
-                  <h2 className="text-sm font-black text-slate-900 truncate leading-tight uppercase tracking-tight">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-sm font-bold text-slate-900 truncate leading-tight tracking-tight">
                     {schoolInfo.name.split(' (')[0] || "Mon École"}
                   </h2>
-                  <p className="text-[9px] text-emerald-700 font-black uppercase tracking-[0.12em] mt-0.5">Togo • UEMOA</p>
+                  <p className="text-[11px] text-emerald-700 font-medium mt-0.5 truncate">Togo • UEMOA</p>
                 </div>
               )}
             </div>
@@ -1316,13 +1316,13 @@ export default function App({ session, onLogout }: AppProps) {
                     <div key={item.id} className="relative group">
                       <button
                         onClick={() => setActiveTab(item.id as any)}
-                        className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3.5 py-3' : 'justify-center w-12 h-12 mx-auto'
-                          } rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-[0.98] ${isActive
-                            ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                        className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3 py-2.5' : 'justify-center w-10 h-10 mx-auto'
+                          } rounded-lg text-xs font-semibold transition-colors cursor-pointer ${isActive
+                            ? 'bg-emerald-600 text-white'
                             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                           }`}
                       >
-                        <Icon className="w-5 h-5 shrink-0" />
+                        <Icon className="w-4 h-4 shrink-0" />
                         {isSidebarOpen && <span className="truncate">{item.label}</span>}
                       </button>
 
@@ -1996,19 +1996,19 @@ export default function App({ session, onLogout }: AppProps) {
 
       {/* Global Navigation Sidebar - Desktop Only */}
       <aside className={`hidden md:flex ${isSidebarOpen ? 'md:w-64' : 'md:w-20'
-        } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 shadow-sm transition-[width] duration-300 ease-in-out overflow-x-hidden`}>
-        {/* School Logo Section: exact height h-[73px], edge-to-edge border-b */}
-        <div className={`h-[73px] flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
+        } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 transition-[width] duration-200 ease-out overflow-x-hidden`}>
+        {/* School Logo Section: exact height h-16, edge-to-edge border-b */}
+        <div className={`h-16 flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white border border-emerald-500/20 shadow-md shadow-emerald-600/10 shrink-0" title={!isSidebarOpen ? schoolInfo.name : undefined}>
-              <Palette className="w-5 h-5" />
+            <div className="w-9 h-9 bg-emerald-600 rounded-lg flex items-center justify-center text-white shrink-0" title={!isSidebarOpen ? schoolInfo.name : undefined}>
+              <Palette className="w-4 h-4" />
             </div>
             {isSidebarOpen && (
-              <div className="min-w-0 flex-1 animate-fadeIn">
-                <h2 className="text-sm font-black text-slate-900 truncate leading-tight uppercase tracking-tight">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold text-slate-900 truncate leading-tight tracking-tight">
                   {schoolInfo.name.split(' (')[0] || "Mon École"}
                 </h2>
-                <p className="text-[9px] text-emerald-700 font-black uppercase tracking-[0.12em] mt-0.5">Togo • UEMOA</p>
+                <p className="text-[11px] text-emerald-700 font-medium mt-0.5 truncate">Togo • UEMOA</p>
               </div>
             )}
           </div>
@@ -2053,13 +2053,13 @@ export default function App({ session, onLogout }: AppProps) {
                     <button
                       key={item.id}
                       onClick={() => setActiveTab(item.id as any)}
-                      className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3.5 py-3' : 'justify-center w-12 h-12 mx-auto'
-                        } rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-[0.98] ${isActive
-                          ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                      className={`w-full flex items-center ${isSidebarOpen ? 'gap-3 px-3 py-2.5' : 'justify-center w-10 h-10 mx-auto'
+                        } rounded-lg text-xs font-semibold transition-colors cursor-pointer ${isActive
+                          ? 'bg-emerald-600 text-white'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                         }`}
                     >
-                      <Icon className="w-5 h-5 shrink-0" />
+                      <Icon className="w-4 h-4 shrink-0" />
                       {isSidebarOpen && <span className="truncate">{item.label}</span>}
                     </button>
 
@@ -2174,24 +2174,23 @@ export default function App({ session, onLogout }: AppProps) {
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 md:h-full overflow-y-auto pb-24 md:pb-8">
         {/* Desktop Header Toolbar */}
-        <header className="hidden md:flex bg-white border-b border-slate-200 h-[73px] px-6 sm:px-8 justify-between items-center sticky top-0 z-20 shadow-xs shrink-0">
-          <div className="flex items-center gap-3">
-            <div>
-              <h1 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <header className="hidden md:flex bg-white border-b border-slate-200 h-16 px-6 sm:px-8 justify-between items-center sticky top-0 z-20 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="min-w-0">
+              <h1 className="text-sm font-bold text-slate-900 tracking-tight truncate">
                 {schoolInfo.name.split(' (')[0] || "Mon Établissement"}
               </h1>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">
+              <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                 Année Scolaire 2025 - 2026 • Portail Officiel Togo
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('billing')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                 isEffectivePro
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                   : isTrialExpired
@@ -2210,9 +2209,9 @@ export default function App({ session, onLogout }: AppProps) {
             <button
               onClick={() => setIsVerificationOpen(true)}
               title="Vérifier une carte officielle"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors border border-emerald-200 text-xs font-bold cursor-pointer active:scale-95 shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors border border-emerald-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>Vérifier une carte</span>
             </button>
           </div>
@@ -2395,17 +2394,17 @@ export default function App({ session, onLogout }: AppProps) {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8 pb-5 border-b border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200">
               <div>
-                <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-baseline gap-2.5 flex-wrap">
                   <span>Gestion des Élèves</span>
                   {studentViewMode === 'classes' && (
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-850 font-black border border-emerald-200">
+                    <span className="text-xs font-semibold text-emerald-700">
                       Vue Répertoire par Classe
                     </span>
                   )}
                 </h1>
-                <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
                   {studentViewMode === 'classes'
                     ? 'Répertoire des effectifs, suivi de la prise de photos et impression directe par classe.'
                     : 'Configurez le visuel des cartes et gérez la liste nominative de vos élèves.'}
@@ -2413,36 +2412,35 @@ export default function App({ session, onLogout }: AppProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {/* Switcher: Vue Cartes vs Vue par Classe */}
-                <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 shadow-2xs">
+                {/* Segmented Switcher: Vue Cartes vs Vue par Classe */}
+                <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200/80">
                   <button
                     type="button"
                     onClick={() => setStudentViewMode('cards')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${studentViewMode === 'cards'
-                        ? 'bg-white text-emerald-850 shadow-xs font-black'
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${studentViewMode === 'cards'
+                        ? 'bg-white text-emerald-800 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                       }`}
                     title="Affichage individuel sous forme de cartes d'identité"
                   >
-                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
                     <span>Vue Cartes</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setStudentViewMode('classes')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${studentViewMode === 'classes'
-                        ? 'bg-white text-emerald-850 shadow-xs font-black'
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${studentViewMode === 'classes'
+                        ? 'bg-white text-emerald-800 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                       }`}
                     title="Affichage synthétique par classe et registre d'élèves"
                   >
-                    <GraduationCap className="w-3.5 h-3.5" />
+                    <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                     <span>Vue par Classe</span>
                     {allClasses.length > 0 && (
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${studentViewMode === 'classes' ? 'bg-emerald-100 text-emerald-850' : 'bg-slate-200 text-slate-600'
-                        }`}>
-                        {allClasses.length}
+                      <span className={`text-[11px] font-semibold ${studentViewMode === 'classes' ? 'text-emerald-700' : 'text-slate-500'}`}>
+                        ({allClasses.length})
                       </span>
                     )}
                   </button>
@@ -2450,9 +2448,9 @@ export default function App({ session, onLogout }: AppProps) {
 
                 <button
                   onClick={handleOpenAddStudent}
-                  className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 btn-primary active:scale-95 text-xs sm:text-sm cursor-pointer shadow-md shrink-0"
+                  className="btn-primary text-xs sm:text-sm shrink-0"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4 shrink-0" />
                   <span>Ajouter un élève</span>
                 </button>
               </div>
@@ -2500,52 +2498,50 @@ export default function App({ session, onLogout }: AppProps) {
                 {/* Main Content / List */}
                 <div className="lg:col-span-8 space-y-6">
                   {/* Barre de recherche et filtres */}
-                  <div className="double-bezel-outer">
-                    <div className="double-bezel-inner p-4 flex flex-col sm:flex-row gap-3 justify-between items-center bg-white">
-                      <div className="relative flex-1 w-full">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input
-                          type="text"
-                          placeholder="Rechercher un élève par nom, prénom ou matricule..."
-                          value={searchTerm}
-                          onChange={(e) => setSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-gray-55 focus:bg-white focus-brand outline-none transition-all text-xs font-semibold"
-                        />
-                      </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3 justify-between items-center shadow-2xs">
+                    <div className="relative flex-1 w-full">
+                      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <input
+                        type="text"
+                        placeholder="Rechercher un élève par nom, prénom ou matricule..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus-brand outline-none transition-colors text-xs font-semibold"
+                      />
+                    </div>
 
-                      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-                        <span className="text-xs font-bold text-gray-400 uppercase shrink-0">
-                          {filteredStudents.length} affiché{filteredStudents.length > 1 ? 's' : ''}
-                        </span>
-                        <button
-                          onClick={handleSelectAll}
-                          disabled={filteredStudents.length === 0}
-                          className="text-xs font-bold px-3.5 py-2 rounded-xl border border-gray-200 text-gray-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-white shadow-2xs cursor-pointer whitespace-nowrap"
-                        >
-                          {selectedStudents.length === filteredStudents.length && filteredStudents.length > 0
-                            ? 'Désélectionner'
-                            : 'Tout sélectionner'}
-                        </button>
-                      </div>
+                    <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+                      <span className="text-xs font-bold text-gray-400 uppercase shrink-0 tabular-nums">
+                        {filteredStudents.length} affiché{filteredStudents.length > 1 ? 's' : ''}
+                      </span>
+                      <button
+                        onClick={handleSelectAll}
+                        disabled={filteredStudents.length === 0}
+                        className="text-xs font-bold px-3.5 py-2 rounded-lg border border-gray-200 text-gray-700 hover:border-emerald-600 hover:text-emerald-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-white cursor-pointer whitespace-nowrap"
+                      >
+                        {selectedStudents.length === filteredStudents.length && filteredStudents.length > 0
+                          ? 'Désélectionner'
+                          : 'Tout sélectionner'}
+                      </button>
                     </div>
                   </div>
 
                   {/* Class Quick-Navigation Tabs & Actions Toolbar */}
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/80 p-2 rounded-2xl border border-slate-200/80 shadow-2xs">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-2 rounded-xl border border-slate-200 shadow-2xs">
                     {/* Left: Class Dropdown & New Class Button */}
                     <div className="flex items-center gap-2 flex-1 min-w-0">
                       <div className="relative flex-1 sm:flex-initial sm:min-w-[250px]">
                         <button
                           type="button"
                           onClick={() => setIsClassDropdownOpen(prev => !prev)}
-                          className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-emerald-300 shadow-2xs transition-all cursor-pointer"
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-emerald-300 transition-colors cursor-pointer"
                         >
                           <span className="flex items-center gap-2 truncate">
                             <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0" />
                             <span className="truncate">
                               {studentClassFilter === 'all' ? 'Toutes les classes' : studentClassFilter}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-black shrink-0">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-black shrink-0 tabular-nums">
                               {studentClassFilter === 'all'
                                 ? students.length
                                 : students.filter(s => s.className === studentClassFilter).length}
@@ -2560,20 +2556,20 @@ export default function App({ session, onLogout }: AppProps) {
                               className="fixed inset-0 z-30"
                               onClick={() => setIsClassDropdownOpen(false)}
                             />
-                            <div className="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-xl z-40 p-1.5 space-y-0.5 animate-fadeIn">
+                            <div className="absolute left-0 mt-1.5 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-lg z-40 p-1.5 space-y-0.5 animate-fadeIn">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setStudentClassFilter('all');
                                   setIsClassDropdownOpen(false);
                                 }}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${studentClassFilter === 'all'
-                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${studentClassFilter === 'all'
+                                    ? 'bg-emerald-600 text-white'
                                     : 'text-slate-700 hover:bg-slate-100'
                                   }`}
                               >
                                 <span>Toutes les classes</span>
-                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${studentClassFilter === 'all' ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded font-black tabular-nums ${studentClassFilter === 'all' ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
                                   {students.length}
                                 </span>
                               </button>
@@ -2588,8 +2584,8 @@ export default function App({ session, onLogout }: AppProps) {
                                       setStudentClassFilter(cls);
                                       setIsClassDropdownOpen(false);
                                     }}
-                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive
-                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${isActive
+                                        ? 'bg-emerald-600 text-white'
                                         : 'text-slate-700 hover:bg-slate-100'
                                       }`}
                                   >
@@ -2597,7 +2593,7 @@ export default function App({ session, onLogout }: AppProps) {
                                       <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                                       <span className="truncate">{cls}</span>
                                     </span>
-                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-black shrink-0 ${isActive ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-black shrink-0 tabular-nums ${isActive ? 'bg-emerald-700/70 text-white' : 'bg-slate-100 text-slate-600'}`}>
                                       {count}
                                     </span>
                                   </button>
@@ -2609,7 +2605,7 @@ export default function App({ session, onLogout }: AppProps) {
                       </div>
                       <button
                         onClick={() => handleOpenImportModal()}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-850 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all shrink-0 cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors shrink-0 cursor-pointer whitespace-nowrap"
                         title="Ajouter ou importer une nouvelle classe"
                       >
                         <Plus className="w-3.5 h-3.5 text-emerald-700" />
@@ -2618,7 +2614,7 @@ export default function App({ session, onLogout }: AppProps) {
                     </div>
 
                     {/* Right side: Total classes count */}
-                    <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-600 shrink-0">
+                    <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 shrink-0 tabular-nums">
                       <Users className="w-3.5 h-3.5 text-slate-500" />
                       <span>{allClasses.length} classe{allClasses.length > 1 ? 's' : ''}</span>
                     </div>
@@ -2626,9 +2622,9 @@ export default function App({ session, onLogout }: AppProps) {
 
                   {/* Specific Class Header Banner with direct actions */}
                   {studentClassFilter !== 'all' && (
-                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-fadeIn">
+                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
                           <GraduationCap className="w-5 h-5" />
                         </div>
                         <div>
@@ -2636,8 +2632,8 @@ export default function App({ session, onLogout }: AppProps) {
                             <h3 className="text-sm font-black text-slate-900">
                               Classe : {studentClassFilter}
                             </h3>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-850 border border-emerald-200">
-                              {filteredStudents.length} élève{filteredStudents.length > 1 ? 's' : ''}
+                            <span className="text-xs font-bold text-emerald-800 tabular-nums">
+                              · {filteredStudents.length} élève{filteredStudents.length > 1 ? 's' : ''}
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-500 font-medium">
@@ -2652,7 +2648,7 @@ export default function App({ session, onLogout }: AppProps) {
                             setPrintClassFilter(studentClassFilter);
                             setActiveTab('print');
                           }}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                           title={`Imprimer les cartes de la classe ${studentClassFilter}`}
                         >
                           <Printer className="w-3.5 h-3.5" />
@@ -2661,7 +2657,7 @@ export default function App({ session, onLogout }: AppProps) {
 
                         <button
                           onClick={() => handleOpenImportModal(studentClassFilter)}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95"
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                           title={`Importer des élèves dans la classe ${studentClassFilter}`}
                         >
                           <Upload className="w-3.5 h-3.5 text-emerald-600" />
@@ -2673,30 +2669,30 @@ export default function App({ session, onLogout }: AppProps) {
 
                   {/* Barre d'action contextuelle — suppression massive */}
                   {selectedStudents.length > 0 && (
-                    <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-2xl px-5 py-3 shadow-sm animate-pulse-once">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                    <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center shrink-0">
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-red-800">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-red-800 tabular-nums">
                             {selectedStudents.length} élève{selectedStudents.length > 1 ? 's' : ''} sélectionné{selectedStudents.length > 1 ? 's' : ''}
                           </p>
                           <p className="text-xs text-red-500">Choisissez une action ci-dessous</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => setSelectedStudents([])}
-                          className="text-xs font-bold px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+                          className="text-xs font-bold px-3 py-1.5 rounded-lg text-gray-600 hover:bg-white transition-colors cursor-pointer"
                         >
                           Annuler
                         </button>
                         <button
                           onClick={handleBulkDelete}
-                          className="flex items-center gap-2 text-sm font-bold px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-all shadow-md shadow-red-200 active:scale-95 cursor-pointer"
+                          className="flex items-center gap-2 text-xs font-bold px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                           Supprimer la sélection
                         </button>
                       </div>
@@ -2716,9 +2712,9 @@ export default function App({ session, onLogout }: AppProps) {
                     ))}
 
                     {filteredStudents.length === 0 && (
-                      <div className="col-span-full py-16 flex flex-col items-center justify-center text-gray-400 bg-white rounded-3xl border border-gray-200/60 shadow-sm">
-                        <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-800 opacity-80 mb-4 border border-emerald-100">
-                          <Users className="w-8 h-8" />
+                      <div className="col-span-full py-16 flex flex-col items-center justify-center text-gray-400 bg-white rounded-xl border border-slate-200">
+                        <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-800 mb-4 border border-emerald-100">
+                          <Users className="w-6 h-6" />
                         </div>
                         <p className="font-bold text-gray-800">Aucun élève trouvé</p>
                         <p className="text-xs text-gray-400 mt-1 max-w-xs text-center leading-relaxed font-semibold">
@@ -2728,7 +2724,7 @@ export default function App({ session, onLogout }: AppProps) {
                         </p>
                         <button
                           onClick={handleOpenAddStudent}
-                          className="mt-6 btn-primary cursor-pointer active:scale-95"
+                          className="mt-6 btn-primary cursor-pointer"
                         >
                           <Plus className="w-4 h-4" /> Ajouter un élève
                         </button>
@@ -2743,7 +2739,7 @@ export default function App({ session, onLogout }: AppProps) {
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-40 md:hidden flex items-center justify-around px-1 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] no-print">
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 md:hidden flex items-center justify-around px-1 no-print">
         {[
           { id: 'students', label: 'Élèves', icon: Users },
           { id: 'design', label: 'Design', icon: Palette },
@@ -2757,13 +2753,13 @@ export default function App({ session, onLogout }: AppProps) {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id as any)}
-              className={`flex flex-col items-center justify-center flex-1 py-1 transition-all cursor-pointer active:scale-95 ${isActive ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-medium hover:text-slate-600'
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${isActive ? 'text-emerald-700 font-extrabold' : 'text-slate-400 font-medium hover:text-slate-600'
                 }`}
             >
-              <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-emerald-50 text-emerald-700' : ''}`}>
+              <div className={`p-1.5 rounded-lg transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700' : ''}`}>
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <span className="text-[9px] sm:text-[10px] mt-0.5 tracking-tight truncate max-w-full">{item.label}</span>
+              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-full">{item.label}</span>
             </button>
           );
         })}

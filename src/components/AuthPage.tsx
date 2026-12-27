@@ -179,7 +179,7 @@ const LoginForm: React.FC<{
           placeholder="Entrez votre adresse email"
           required
           autoComplete="email"
-          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-600/15 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-all bg-white"
+          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-600/15 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors bg-white"
         />
       </div>
 
@@ -195,7 +195,7 @@ const LoginForm: React.FC<{
             placeholder="••••••••"
             required
             autoComplete="current-password"
-            className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-3 focus:ring-emerald-600/15 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-all bg-white"
+            className="w-full px-3.5 py-2.5 pr-10 rounded-lg border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-600/15 outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors bg-white"
           />
           <button
             type="button"
@@ -238,7 +238,7 @@ const LoginForm: React.FC<{
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0b251c] hover:bg-emerald-900 text-white font-bold text-sm shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]"
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0b251c] hover:bg-emerald-900 text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? <><IconLoader /> Connexion en cours...</> : 'Se connecter'}
         </button>
@@ -247,7 +247,7 @@ const LoginForm: React.FC<{
           type="button"
           onClick={handleGoogleSignIn}
           disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 transition-all cursor-pointer shadow-2xs disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm border border-slate-300 transition-colors cursor-pointer disabled:opacity-60"
         >
           <IconGoogle />
           <span>{googleLoading ? 'Redirection Google...' : 'Continuer avec Google'}</span>
@@ -528,7 +528,7 @@ const RegisterForm: React.FC<{
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0b251c] hover:bg-emerald-900 text-white font-bold text-sm shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]"
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0b251c] hover:bg-emerald-900 text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {loading ? <><IconLoader /> Création du compte...</> : "Démarrer l'essai gratuit 14 jours"}
         </button>
@@ -537,7 +537,7 @@ const RegisterForm: React.FC<{
           type="button"
           onClick={handleGoogleSignUp}
           disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 transition-all cursor-pointer shadow-2xs disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm border border-slate-300 transition-colors cursor-pointer disabled:opacity-60"
         >
           <IconGoogle />
           <span>{googleLoading ? 'Redirection Google...' : "S'inscrire avec Google"}</span>
@@ -771,16 +771,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
           {/* ── LEFT COLUMN: Clean White Authentication Form ── */}
           <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 xl:p-14 bg-white relative">
             {/* Top Bar: Brand Identity + Back to Home */}
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4 pb-6 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shadow-emerald-950/15">
+                <div className="w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
                   <IconSchool />
                 </div>
                 <div>
-                  <span className="font-extrabold text-base text-slate-900 tracking-tight block leading-none">
+                  <span className="font-bold text-base text-slate-900 tracking-tight block leading-none">
                     SukuPass
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 block mt-0.5">
+                  <span className="text-[11px] font-medium text-emerald-700 block mt-0.5">
                     Togo • UEMOA
                   </span>
                 </div>
@@ -790,7 +790,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
                 <button
                   type="button"
                   onClick={onBackToHome}
-                  className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100"
+                  className="text-xs font-medium text-slate-600 hover:text-emerald-700 transition-colors cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-50 whitespace-nowrap"
                 >
                   <span>← Retour à l'accueil</span>
                 </button>
@@ -887,50 +887,45 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
           </div>
 
           {/* ── RIGHT COLUMN: Editorial Portrait + Frosted Glass Testimonial Card ── */}
-          <div className="hidden lg:flex lg:col-span-6 relative min-h-full overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex-col justify-between p-6 sm:p-8 xl:p-10">
+          <div className="hidden lg:flex lg:col-span-6 relative min-h-full overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex-col justify-between p-8 xl:p-12">
             {/* Background Editorial Photo */}
             <img
               src={currentTestimonial.image}
               alt={currentTestimonial.author}
-              className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 scale-[1.01]"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
             />
 
-            {/* Warm & Emerald Editorial Gradient Overlay for Contrast */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-emerald-950/25 to-slate-950/20 pointer-events-none" />
+            {/* Measured contrast scrim */}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-emerald-950/35 to-slate-950/30 pointer-events-none" />
 
-            {/* Top Badges on the Right Image */}
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md bg-slate-900/45 border border-white/20 text-white text-[11px] font-bold shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>République Togolaise • Norme ISO CR80</span>
-              </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur-md bg-emerald-600/80 border border-emerald-300/30 text-white text-[11px] font-extrabold shadow-sm">
-                <span>⏳ Essai Gratuit 14 Jours</span>
-              </div>
+            {/* Clean Top Metadata Row */}
+            <div className="relative z-10 flex items-center justify-between gap-4 text-xs font-medium text-white/90 pb-5 border-b border-white/15">
+              <span>République Togolaise • Norme ISO CR80</span>
+              <span className="font-semibold text-emerald-200 whitespace-nowrap">Essai Gratuit 14 Jours</span>
             </div>
 
-            {/* Frosted Glassmorphic Quote Overlay Card (Matches Reference Image) */}
-            <div className="relative z-10 mt-auto backdrop-blur-xl bg-white/18 border border-white/30 rounded-2xl p-6 sm:p-8 text-white shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
-              <p className="text-base sm:text-xl font-bold leading-snug tracking-tight text-white drop-shadow-xs">
+            {/* Clean Frosted Quote Card */}
+            <div className="relative z-10 mt-auto backdrop-blur-md bg-slate-950/45 border border-white/15 rounded-xl p-7 xl:p-8 text-white">
+              <p className="text-lg xl:text-xl font-medium leading-relaxed text-white">
                 {currentTestimonial.quote}
               </p>
 
-              <div className="mt-6 flex items-end justify-between gap-4">
+              <div className="mt-7 pt-5 border-t border-white/15 flex items-end justify-between gap-4">
                 <div>
-                  <h3 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+                  <h3 className="text-base xl:text-lg font-semibold text-white tracking-tight">
                     {currentTestimonial.author}
                   </h3>
-                  <p className="text-xs sm:text-sm font-bold text-white/90 mt-1">
+                  <p className="text-xs font-medium text-white/85 mt-0.5">
                     {currentTestimonial.role}
                   </p>
-                  <p className="text-[11px] sm:text-xs font-medium text-white/75 mt-0.5">
+                  <p className="text-xs text-white/65 mt-0.5">
                     {currentTestimonial.school}
                   </p>
                 </div>
 
                 <div className="flex flex-col items-end gap-3 shrink-0">
-                  {/* 5 Stars */}
-                  <div className="flex items-center gap-1 text-white text-sm tracking-widest" aria-label="5 étoiles sur 5">
+                  <div className="flex items-center gap-0.5 text-white text-xs tracking-wider" aria-label="5 étoiles sur 5">
                     <span>★</span>
                     <span>★</span>
                     <span>★</span>
@@ -938,12 +933,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
                     <span>★</span>
                   </div>
 
-                  {/* Prev / Next Circular Glass Arrows */}
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handlePrevTestimonial}
-                      className="w-10 h-10 rounded-full border border-white/40 bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                      className="w-9 h-9 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Témoignage précédent"
                     >
                       ←
@@ -951,7 +945,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuth, onBackToHome, initia
                     <button
                       type="button"
                       onClick={handleNextTestimonial}
-                      className="w-10 h-10 rounded-full border border-white/40 bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                      className="w-9 h-9 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Témoignage suivant"
                     >
                       →

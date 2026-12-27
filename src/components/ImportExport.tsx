@@ -122,30 +122,30 @@ export const ImportExport: React.FC<ImportExportProps> = ({
     <div className="flex flex-col gap-2.5">
       <button
         onClick={() => setIsImportModalOpen(true)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-all font-bold text-xs shadow-sm cursor-pointer active:scale-95"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors font-semibold text-xs shadow-xs cursor-pointer whitespace-nowrap"
         title="Importer des élèves depuis un fichier Excel ou CSV"
       >
-        <Upload className="w-4 h-4" />
+        <Upload className="w-3.5 h-3.5 shrink-0" />
         <span>Importer Excel / CSV</span>
       </button>
 
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={downloadTemplate}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-850 border border-emerald-200/80 rounded-xl transition-all font-bold text-xs cursor-pointer active:scale-95"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg transition-colors font-semibold text-xs cursor-pointer whitespace-nowrap"
           title="Télécharger le modèle Excel pré-formaté"
         >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
           <span>Modèle Excel</span>
         </button>
 
         <button
           onClick={handleExportCSV}
           disabled={students.length === 0}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 disabled:opacity-40 rounded-xl transition-all font-bold text-xs shadow-xs cursor-pointer active:scale-95"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 disabled:opacity-40 rounded-lg transition-colors font-semibold text-xs cursor-pointer whitespace-nowrap tabular-nums"
           title={currentClassFilter !== 'all' ? `Exporter les élèves de ${currentClassFilter}` : "Exporter tous les élèves"}
         >
-          <FileDown className="w-3.5 h-3.5 text-slate-600" />
+          <FileDown className="w-3.5 h-3.5 text-slate-600 shrink-0" />
           <span>Exporter ({currentClassFilter !== 'all' ? students.filter(s => s.className === currentClassFilter).length : students.length})</span>
         </button>
       </div>

@@ -133,49 +133,44 @@ export const ClassDirectoryView: React.FC<ClassDirectoryViewProps> = ({
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Top Overview Banner */}
-      <div className="bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-3xl p-6 shadow-xl border border-emerald-700/40 relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+      <div className="bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-xl p-6 border border-emerald-700/30 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-black uppercase tracking-widest text-emerald-300">
-                Répertoire des Classes • {schoolInfo.name}
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            <span className="text-xs font-medium text-emerald-300 block">
+              Répertoire des Classes • {schoolInfo.name}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums">
               {allClasses.length} classe{allClasses.length > 1 ? 's' : ''} enregistrée{allClasses.length > 1 ? 's' : ''}
             </h2>
-            <p className="text-xs text-slate-300 font-medium">
+            <p className="text-xs text-slate-300">
               Suivi des effectifs, complétude des photos et impression directe des cartes par classe
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Stat Box: Total Students */}
-            <div className="px-4 py-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 min-w-[120px]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">Total Élèves</span>
-              <span className="text-xl font-black text-white">{totalStudents}</span>
+            <div className="px-4 py-2.5 bg-white/10 rounded-lg border border-white/15 min-w-[112px]">
+              <span className="text-[11px] font-medium text-slate-300 block">Total Élèves</span>
+              <span className="text-xl font-bold text-white tabular-nums">{totalStudents}</span>
             </div>
 
             {/* Stat Box: Photo Completion */}
-            <div className="px-4 py-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 min-w-[140px]">
+            <div className="px-4 py-2.5 bg-white/10 rounded-lg border border-white/15 min-w-[136px]">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">Photos Prêtes</span>
-                <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300">
+                <span className="text-[11px] font-medium text-slate-300">Photos Prêtes</span>
+                <span className="text-xs font-semibold text-emerald-300 tabular-nums">
                   {overallPhotoRate}%
                 </span>
               </div>
-              <span className="text-xl font-black text-white">{totalWithPhoto} / {totalStudents}</span>
+              <span className="text-xl font-bold text-white tabular-nums">{totalWithPhoto} / {totalStudents}</span>
             </div>
 
             {/* Quick Action: New Class import */}
             <button
               onClick={() => onOpenImportModal()}
-              className="flex items-center gap-2 px-4 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-2xl text-xs shadow-lg transition-all cursor-pointer active:scale-95 shrink-0"
+              className="flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>+ Importer une classe</span>
             </button>
           </div>
@@ -190,46 +185,46 @@ export const ClassDirectoryView: React.FC<ClassDirectoryViewProps> = ({
             <div
               key={c.className}
               onClick={() => setExpandedClass(isSelected ? null : c.className)}
-              className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between space-y-4 ${
+              className={`p-5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between space-y-4 ${
                 isSelected
-                  ? 'border-emerald-600 bg-white shadow-md ring-2 ring-emerald-500/10'
-                  : 'border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-xs'
+                  ? 'border-emerald-600 bg-white ring-2 ring-emerald-500/10'
+                  : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
               {/* Header: Class Name + Student count */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black transition-colors ${
-                    isSelected ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-700'
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
+                    isSelected ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'
                   }`}>
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-slate-900 leading-tight">{c.className}</h3>
-                    <p className="text-xs text-slate-500 font-bold mt-0.5">
+                    <h3 className="text-base font-bold text-slate-900 leading-tight">{c.className}</h3>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5 tabular-nums">
                       {c.count} élève{c.count > 1 ? 's' : ''}
                     </p>
                   </div>
                 </div>
 
-                <span className={`p-1.5 rounded-lg text-slate-400 transition-transform ${isSelected ? 'rotate-90 text-emerald-600' : ''}`}>
+                <span className={`p-1 rounded-md text-slate-400 transition-transform ${isSelected ? 'rotate-90 text-emerald-600' : ''}`}>
                   <ChevronRight className="w-4 h-4" />
                 </span>
               </div>
 
               {/* Photos Progress Bar */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="text-slate-500 flex items-center gap-1">
+                <div className="flex items-center justify-between text-xs font-medium">
+                  <span className="text-slate-500 flex items-center gap-1.5">
                     <Camera className="w-3.5 h-3.5 text-slate-400" /> Photos disponibles
                   </span>
-                  <span className={c.photoRate === 100 ? 'text-emerald-700 font-black' : 'text-slate-700'}>
+                  <span className={`tabular-nums ${c.photoRate === 100 ? 'text-emerald-700 font-semibold' : 'text-slate-700'}`}>
                     {c.withPhoto}/{c.count} ({c.photoRate}%)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                   <div 
-                    className={`h-full rounded-full transition-all duration-500 ${
+                    className={`h-full rounded-full transition-all duration-300 ${
                       c.photoRate === 100 ? 'bg-emerald-600' : c.photoRate > 50 ? 'bg-teal-500' : 'bg-amber-500'
                     }`}
                     style={{ width: `${c.photoRate}%` }}
@@ -282,23 +277,23 @@ export const ClassDirectoryView: React.FC<ClassDirectoryViewProps> = ({
 
       {/* Expanded Class Detailed Student Table */}
       {expandedClass && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-7 space-y-5 animate-fadeIn">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
           {/* Detailed Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center shadow-xs">
-                <GraduationCap className="w-6 h-6" />
+              <div className="w-10 h-10 bg-emerald-600 text-white rounded-lg flex items-center justify-center shrink-0">
+                <GraduationCap className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-black text-slate-900">
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <h3 className="text-lg font-bold text-slate-900">
                     Registre des élèves : {expandedClass}
                   </h3>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-850">
+                  <span className="text-xs font-semibold text-emerald-700 tabular-nums">
                     {students.filter(s => s.className === expandedClass).length} élèves
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Gestion nominative, vérification des photos et actions individuelles
                 </p>
               </div>
@@ -442,13 +437,13 @@ export const ClassDirectoryView: React.FC<ClassDirectoryViewProps> = ({
                         {/* Photo Status */}
                         <td className="py-2.5 px-4">
                           {hasPhoto ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-850">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                               Photo prête
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                              <AlertCircle className="w-3 h-3 text-amber-600" />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800">
+                              <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                               Photo manquante
                             </span>
                           )}

@@ -157,13 +157,13 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
           <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 xl:p-14 bg-white relative">
 
             {/* Top brand bar */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-700 shrink-0">
+            <div className="flex items-center gap-3 pb-6 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
                 <IconShield size={18} color="#047857" />
               </div>
               <div>
-                <p className="text-[11px] font-black text-slate-900 uppercase tracking-widest leading-none">SukuPass</p>
-                <p className="text-[9px] font-bold text-emerald-700 uppercase tracking-widest mt-0.5">Console Admin · Accès Restreint</p>
+                <p className="text-sm font-bold text-slate-900 tracking-tight leading-none">SukuPass</p>
+                <p className="text-[11px] font-medium text-emerald-700 mt-0.5">Console Admin · Accès Restreint</p>
               </div>
             </div>
 
@@ -198,7 +198,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
                       value={email}
                       onChange={e => { setEmail(e.target.value); setError(''); }}
                       placeholder="admin@sukupass.tg"
-                      className="w-full bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-medium rounded-xl pl-10 pr-4 py-3 outline-none focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/10 transition-all"
+                      className="w-full bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-medium rounded-lg pl-10 pr-4 py-2.5 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-colors"
                       autoComplete="email"
                     />
                   </div>
@@ -219,7 +219,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
                       value={password}
                       onChange={e => { setPassword(e.target.value); setError(''); }}
                       placeholder="••••••••••••"
-                      className="w-full bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-medium rounded-xl pl-10 pr-11 py-3 outline-none focus:border-emerald-700 focus:ring-3 focus:ring-emerald-700/10 transition-all"
+                      className="w-full bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-medium rounded-lg pl-10 pr-11 py-2.5 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15 transition-colors"
                       autoComplete="current-password"
                     />
                     <button
@@ -249,7 +249,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full mt-1 text-white font-black text-sm rounded-xl py-3.5 flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full mt-1 text-white font-semibold text-sm rounded-lg py-3 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed hover:opacity-95"
                   style={{ background: '#0b251c' }}
                 >
                   {isLoading ? (
@@ -299,6 +299,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
               alt="Admin workspace"
               className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"
               loading="lazy"
+              referrerPolicy="no-referrer"
             />
 
             {/* Grid pattern overlay */}
@@ -340,22 +341,20 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onAuth, onBackTo
                 <IconShield size={36} color="#34d399" />
               </div>
 
-              <h2 className="text-white font-black text-2xl tracking-tight leading-tight mb-2">
+              <h2 className="text-white font-bold text-3xl tracking-tight leading-tight mb-3">
                 Supervision<br />& Contrôle Total
               </h2>
-              <p className="text-white/50 text-sm leading-relaxed max-w-[260px]">
+              <p className="text-white/65 text-sm leading-relaxed max-w-xs">
                 Accédez à la console d'administration centralisée de la plateforme SukuPass.
               </p>
 
-              {/* Stats pills */}
-              <div className="flex flex-wrap justify-center gap-2 mt-6">
-                {['Licences actives', 'Mobile Money', 'Logs d\'audit', 'Comptes écoles'].map(tag => (
-                  <span
-                    key={tag}
-                    className="text-[10px] font-bold text-emerald-300/80 bg-emerald-900/40 border border-emerald-800/50 px-2.5 py-1 rounded-full uppercase tracking-wider"
-                  >
-                    {tag}
-                  </span>
+              {/* Clean Unboxed Capabilities Metadata */}
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-7 text-xs font-medium text-emerald-300/85">
+                {['Licences actives', 'Mobile Money', 'Logs d\'audit', 'Comptes écoles'].map((tag, idx, arr) => (
+                  <React.Fragment key={tag}>
+                    <span>{tag}</span>
+                    {idx < arr.length - 1 && <span className="text-white/25" aria-hidden="true">·</span>}
+                  </React.Fragment>
                 ))}
               </div>
             </div>
