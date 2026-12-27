@@ -23,7 +23,8 @@ import {
   ShieldCheck,
   CheckCheck,
   Loader2,
-  X
+  X,
+  ChevronDown
 } from 'lucide-react';
 import { SchoolInfo, PlatformSettings, DEFAULT_PLATFORM_SETTINGS, getSchoolTrialInfo } from '../types';
 import { Session } from '../lib/auth';
@@ -132,23 +133,56 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
   const [licenseFeedback, setLicenseFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [saspayLoadingPlanId, setSaspayLoadingPlanId] = useState<string | null>(null);
   const [saspayError, setSaspayError] = useState<string | null>(null);
+  const [showManualPayment, setShowManualPayment] = useState(false);
+  const [paymentReturned, setPaymentReturned] = useState(false);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('payment') === 'returned') {
+        setPaymentReturned(true);
+        params.delete('payment');
+        params.delete('plan');
+        const nextQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', nextUrl);
+      }
+    } catch { }
+  }, []);
+
+  const buildSafePaymentUrl = (rawUrl: string, plan: { id: string; durationDays?: number }) => {
+    try {
+      const parsed = new URL(rawUrl.trim());
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      const returnUrl = `${window.location.origin}/?tab=billing&payment=returned&plan=${encodeURIComponent(plan.id)}`;
+      parsed.searchParams.set('school_id', schoolInfo.userId || '');
+      parsed.searchParams.set('school_name', schoolInfo.name || '');
+      parsed.searchParams.set('plan_id', plan.id);
+      parsed.searchParams.set('duration_days', String(plan.durationDays || 365));
+      if (!parsed.searchParams.has('return_url')) {
+        parsed.searchParams.set('return_url', returnUrl);
+      }
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  };
 
   const handleSasPayCheckout = async (plan: { id: string; name: string; price: string; durationDays?: number }) => {
     setSaspayError(null);
     setSaspayLoadingPlanId(plan.id);
     try {
-      const numericPrice = String(plan.price || '').replace(/[^\d.]/g, '') || String(platformSettings.annualPriceCFA || 15000);
+      const returnUrl = `${window.location.origin}/?tab=billing&payment=returned&plan=${encodeURIComponent(plan.id)}`;
       const res = await fetch('/api/saspay-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: numericPrice,
           currency: 'XOF',
           description: `${plan.name} - ${schoolInfo.name || 'Établissement'}`,
           country: 'TG',
           customer_email: schoolInfo.managerEmail || 'contact@sukupass.tg',
           customer_name: schoolInfo.name || 'Établissement SukuPass',
-          return_url: window.location.href,
+          return_url: returnUrl,
           school_id: schoolInfo.userId || '',
           school_name: schoolInfo.name || '',
           plan_id: plan.id,
@@ -288,6 +322,28 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
         )}
 
 
+
+        {paymentReturned && mode === 'billing' && (
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start justify-between gap-3 text-emerald-900">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider">Retour de paiement enregistré</h4>
+                <p className="text-xs text-emerald-800 font-medium mt-0.5">
+                  Si votre règlement a été validé, votre abonnement PRO est activé automatiquement dans quelques instants. Sinon, contactez le support via le chat ci-dessous.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPaymentReturned(false)}
+              className="p-1 text-emerald-600 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer shrink-0"
+              aria-label="Fermer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Body Content */}
         {mode === 'billing' ? (
@@ -485,49 +541,47 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
 
                 {/* Liste des forfaits disponibles pour paiement en ligne */}
                 {(() => {
-                  const plansWithPayment = (platformSettings.pricingPlans || []).filter(
-                    p => p.enabled !== false && p.paymentUrl && p.paymentUrl.trim() !== '' && !p.paymentUrl.includes('saspay.me')
-                  );
+                  const plansWithPayment = (platformSettings.pricingPlans || [])
+                    .filter(p => p.enabled !== false && p.paymentUrl && p.paymentUrl.trim() !== '')
+                    .map(p => ({ plan: p, safeUrl: buildSafePaymentUrl(p.paymentUrl || '', p) }))
+                    .filter((item): item is { plan: typeof item.plan; safeUrl: string } => Boolean(item.safeUrl));
 
                   if (plansWithPayment.length > 0) {
                     return (
                       <div className="space-y-2.5 pt-1">
-                        {plansWithPayment.map((plan) => {
-                          const payUrl = `${plan.paymentUrl}${plan.paymentUrl!.includes('?') ? '&' : '?'}school_id=${encodeURIComponent(schoolInfo.userId || '')}&school_name=${encodeURIComponent(schoolInfo.name || '')}&plan_id=${encodeURIComponent(plan.id)}&duration_days=${plan.durationDays || 365}`;
-                          return (
-                            <a
-                              key={plan.id}
-                              href={payUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full p-3 bg-white hover:bg-emerald-50 text-slate-900 rounded-lg border border-emerald-200 hover:border-emerald-500 flex items-center justify-between gap-3 transition-colors cursor-pointer group"
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0">
-                                  âš¡
-                                </div>
-                                <div>
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-black text-slate-900">{plan.name}</span>
-                                    {plan.badge && (
-                                      <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded">
-                                        {plan.badge}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-[11px] text-slate-500 font-medium">{plan.description}</p>
-                                </div>
+                        {plansWithPayment.map(({ plan, safeUrl }) => (
+                          <a
+                            key={plan.id}
+                            href={safeUrl}
+                            target="_self"
+                            rel="noopener noreferrer"
+                            className="w-full p-3.5 bg-white hover:bg-emerald-50 text-slate-900 rounded-lg border border-emerald-200 hover:border-emerald-500 flex items-center justify-between gap-3 transition-colors cursor-pointer group"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
                               </div>
-                              <div className="text-right flex items-center gap-2 shrink-0">
-                                <div>
-                                  <span className="text-xs font-black text-emerald-700 block tabular-nums">{plan.price}</span>
-                                  {plan.period && <span className="text-[9px] text-slate-400 font-bold">{plan.period}</span>}
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-xs font-black text-slate-900">{plan.name}</span>
+                                  {plan.badge && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded">
+                                      {plan.badge}
+                                    </span>
+                                  )}
                                 </div>
-                                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600" />
+                                <p className="text-[11px] text-slate-500 font-medium truncate">{plan.description || 'Payer par T-Money, Flooz ou Carte via SasPay'}</p>
                               </div>
-                            </a>
-                          );
-                        })}
+                            </div>
+                            <div className="text-right flex items-center gap-2.5 shrink-0">
+                              <div>
+                                <span className="text-sm font-black text-emerald-700 block tabular-nums">{plan.price}</span>
+                                {plan.period && <span className="text-[10px] text-slate-400 font-bold">{plan.period}</span>}
+                              </div>
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600" />
+                            </div>
+                          </a>
+                        ))}
                       </div>
                     );
                   }
@@ -592,41 +646,37 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                 })()}
               </div>
 
-              {/* 2. Bloc Règlement Manuel Mobile Money (T-Money & Flooz direct) */}
-              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-2xs">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2.5">
+              {/* 2. Secours repliable : Transfert Manuel Mobile Money (T-Money & Flooz direct) */}
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setShowManualPayment(prev => !prev)}
+                  className="w-full p-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+                  aria-expanded={showManualPayment}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
                       <Smartphone className="w-4 h-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                        Option alternative : Transfert Manuel Mobile Money
+                        Un souci avec le paiement en ligne ?
                       </h2>
                       <p className="text-[11px] text-slate-500 font-medium">
-                        Validation par l'administrateur après réception du reçu
+                        Payer par transfert manuel (T-Money / Flooz) avec validation admin
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
-                    Transfert direct
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  {/* Price banner */}
-                  <div className="p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 rounded-xl text-white flex items-center justify-between gap-4">
-                    <div>
-                      <span className="text-[10px] font-black text-amber-300 uppercase tracking-wider block">Tarif Annuel PRO</span>
-                      <h3 className="text-base font-black text-white mt-0.5">Licence Cartes Illimitées (365 Jours)</h3>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-xl font-black text-emerald-200 tabular-nums">
-                        {(platformSettings.annualPriceCFA || 30000).toLocaleString()}
-                      </span>
-                      <span className="text-[10px] text-emerald-300/80 font-bold block">FCFA / an</span>
-                    </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                      Secours
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${showManualPayment ? 'rotate-180' : ''}`} />
                   </div>
+                </button>
+
+                {showManualPayment && (
+                <div className="px-5 pb-5 pt-4 border-t border-slate-100 space-y-4">
 
                   {/* Instructions banner if any */}
                   {platformSettings.paymentInstructions && (
@@ -757,6 +807,7 @@ export const SchoolSettingsView: React.FC<SchoolSettingsViewProps> = ({
                     )}
                   </div>
                 </div>
+                )}
               </div>
             </div>
 

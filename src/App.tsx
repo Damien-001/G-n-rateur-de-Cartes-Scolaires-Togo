@@ -147,7 +147,19 @@ export default function App({ session, onLogout }: AppProps) {
     count: number;
   } | null>(null);
   const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
-  const [activeTab, setActiveTab] = useState<'students' | 'design' | 'print' | 'settings' | 'billing'>('students');
+  const [activeTab, setActiveTab] = useState<'students' | 'design' | 'print' | 'settings' | 'billing'>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab === 'billing' || params.get('payment') === 'returned') {
+        return 'billing';
+      }
+      if (tab === 'settings' || tab === 'design' || tab === 'print' || tab === 'students') {
+        return tab;
+      }
+    } catch { }
+    return 'students';
+  });
   const isSuperAdminUser = session.userId === 'admin-super-user-id' ||
     session.email?.toLowerCase().trim() === 'admin@sukupass.tg' ||
     session.email?.toLowerCase().trim() === 'admin@cardschool.tg';
@@ -1219,8 +1231,8 @@ export default function App({ session, onLogout }: AppProps) {
 
     return (
       <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#faf9f6] flex flex-col md:flex-row">
-        {/* Mobile / Tablet Top Header - Always visible and fixed */}
-        <header className="bg-[#f8faf6] border-b border-slate-200/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40 no-print shadow-xs shrink-0">
+        {/* Mobile / Tablet Top Header - Mobile only */}
+        <header className="md:hidden bg-[#f8faf6] border-b border-slate-200/90 px-4 py-3 flex items-center justify-between sticky top-0 z-40 no-print shadow-xs shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 bg-emerald-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm">
               <Palette className="w-4 h-4" />
@@ -1260,9 +1272,9 @@ export default function App({ session, onLogout }: AppProps) {
           </div>
         </header>
 
-        {/* Global Sidebar - Fixed on all screens */}
-        <aside className={`flex ${isSidebarOpen ? 'w-64' : 'w-20'
-          } h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 transition-[width] duration-200 ease-out overflow-x-hidden`}>
+        {/* Global Sidebar - Desktop Only */}
+        <aside className={`hidden md:flex ${isSidebarOpen ? 'md:w-64' : 'md:w-20'
+          } md:h-full bg-[#f8faf6] text-slate-700 flex-col shrink-0 no-print border-r border-slate-200 transition-[width] duration-200 ease-out overflow-x-hidden`}>
           {/* School Logo Section: exact height h-16, edge-to-edge border-b */}
           <div className={`h-16 flex items-center border-b border-slate-200 shrink-0 ${isSidebarOpen ? 'px-5 justify-between' : 'justify-center px-2'}`}>
             <div className="flex items-center gap-3 min-w-0">
@@ -1436,7 +1448,7 @@ export default function App({ session, onLogout }: AppProps) {
           {/* Top Sticky Bar - 2 Tiers visibles sans aucun défilement horizontal */}
           <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-xs no-print border-b border-slate-200 shrink-0">
             {/* Ligne 1 : Titre & Compteurs + Actions d'impression */}
-            <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+            <div className="min-h-16 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
               {/* Titre & Badges */}
               <div className="flex items-center gap-2.5 sm:gap-3">
                 <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight whitespace-nowrap">
@@ -2809,6 +2821,7 @@ export default function App({ session, onLogout }: AppProps) {
           isOpen={isChatOpen}
           onOpen={() => setIsChatOpen(true)}
           onClose={() => setIsChatOpen(false)}
+          hideFloatingLauncher={activeTab === 'billing'}
         />
 
         {/* Official Card Verification Modal */}
