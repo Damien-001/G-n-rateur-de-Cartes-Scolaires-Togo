@@ -74,6 +74,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
   const [isVideoMirrored, setIsVideoMirrored] = useState<boolean>(!isMobileDevice);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const nativeCameraInputRef = useRef<HTMLInputElement | null>(null);
 
   // Récupérer la liste des caméras / webcams USB connectées
   const refreshVideoDevices = async (activeStream?: MediaStream | null) => {
@@ -108,6 +109,16 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
     };
   }, []);
 
+  // S'assurer que le flux vidéo est toujours rattaché dès que <video> est monté
+  useEffect(() => {
+    if (isWebcamActive && videoRef.current && streamRef.current) {
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+      videoRef.current.play().catch(() => {});
+    }
+  }, [isWebcamActive]);
+
   // Fonction pour démarrer ou changer la caméra (avant / arrière sur mobile, ou webcam USB sur PC)
   const startWebcam = async (options?: { facingMode?: 'user' | 'environment'; deviceId?: string }) => {
     const targetMode = options?.facingMode ?? cameraFacingMode;
@@ -118,6 +129,17 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
       setCameraFacingMode(options.facingMode);
       setIsVideoMirrored(options.facingMode === 'user');
     }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (isMobileDevice && nativeCameraInputRef.current) {
+        nativeCameraInputRef.current.click();
+        return;
+      }
+      setWebcamError("Votre navigateur ou le contexte actuel bloque la caméra en direct. Utilisez le bouton « Appareil photo / Importer » ci-dessous.");
+      setIsWebcamActive(false);
+      return;
+    }
+
     setIsWebcamActive(true);
 
     // Arrêter tout flux existant avant d'ouvrir la nouvelle caméra
@@ -158,15 +180,23 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
             audio: false
           });
         } catch {
-          // Fallback souple (ex: PC avec webcam intégrée ou USB)
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              width: { ideal: 640 },
-              height: { ideal: 480 },
-              facingMode: { ideal: targetMode }
-            },
-            audio: false
-          });
+          try {
+            // Fallback souple (ex: PC avec webcam intégrée ou USB)
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: { ideal: targetMode }
+              },
+              audio: false
+            });
+          } catch {
+            // Dernier fallback universel sans contrainte de résolution ou facingMode
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false
+            });
+          }
         }
       }
 
@@ -179,8 +209,17 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
       await refreshVideoDevices(stream);
     } catch (err: any) {
       console.error("Erreur d'accès à la webcam:", err);
-      setWebcamError("Impossible d'accéder à la caméra. Vérifiez les permissions ou le branchement de la webcam.");
       setIsWebcamActive(false);
+      const errName = err?.name || '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errName === 'SecurityError') {
+        setWebcamError("L'accès à la caméra a été refusé par le navigateur ou les paramètres de sécurité. Autorisez la caméra dans la barre d'adresse ou utilisez la capture directe ci-dessous.");
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError' || errName === 'OverconstrainedError') {
+        setWebcamError("Aucune caméra compatible n'a été détectée sur cet appareil. Utilisez le bouton ci-dessous pour prendre ou choisir une photo.");
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setWebcamError("La caméra est déjà utilisée par une autre application. Fermez l'autre application ou utilisez le bouton ci-dessous.");
+      } else {
+        setWebcamError("Impossible d'accéder à la caméra en direct. Vérifiez les permissions ou utilisez la capture directe ci-dessous.");
+      }
     }
   };
 
@@ -221,6 +260,10 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
   const capturePhoto = () => {
     if (videoRef.current) {
       const video = videoRef.current;
+      if (!video.videoWidth || !video.videoHeight) {
+        setWebcamError("La caméra démarre encore. Patientez une seconde puis réessayez.");
+        return;
+      }
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -230,8 +273,8 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
       canvas.width = targetWidth;
       canvas.height = targetHeight;
 
-      const videoWidth = video.videoWidth || 640;
-      const videoHeight = video.videoHeight || 480;
+      const videoWidth = video.videoWidth;
+      const videoHeight = video.videoHeight;
       const videoRatio = videoWidth / videoHeight;
       const targetRatio = targetWidth / targetHeight; // 0.75
 
@@ -716,6 +759,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
                           id="photo-file-input"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
+                            e.target.value = '';
                             if (file) {
                               try {
                                 if (file.size > 10 * 1024 * 1024) {
@@ -723,10 +767,36 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
                                   return;
                                 }
                                 const compressedDataUrl = await compressImage(file);
-                                setFormData({ ...formData, photoUrl: compressedDataUrl });
+                                setFormData(prev => ({ ...prev, photoUrl: compressedDataUrl }));
+                                setWebcamError(null);
                               } catch (err) {
                                 console.error('Erreur compression image:', err);
                                 alert('Erreur lors du traitement de l\'image');
+                              }
+                            }
+                          }}
+                          className="hidden"
+                        />
+                        <input
+                          ref={nativeCameraInputRef}
+                          type="file"
+                          accept="image/*"
+                          capture={isMobileDevice ? cameraFacingMode : 'environment'}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (file) {
+                              try {
+                                if (file.size > 10 * 1024 * 1024) {
+                                  alert('La photo est trop volumineuse (max 10MB)');
+                                  return;
+                                }
+                                const compressedDataUrl = await compressImage(file);
+                                setFormData(prev => ({ ...prev, photoUrl: compressedDataUrl }));
+                                setWebcamError(null);
+                              } catch (err) {
+                                console.error('Erreur capture native image:', err);
+                                alert('Erreur lors du traitement de la photo');
                               }
                             }
                           }}
@@ -751,7 +821,17 @@ export const StudentForm: React.FC<StudentFormProps> = ({ student, schoolInfo, o
                       </div>
                       <p className="text-[9px] text-gray-400">Format recommandé : Portrait (3:4) • Compression automatique</p>
                       {webcamError && (
-                        <p className="text-[11px] text-red-650 font-semibold">{webcamError}</p>
+                        <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl space-y-2">
+                          <p className="text-[11px] text-red-700 font-semibold leading-snug">{webcamError}</p>
+                          <button
+                            type="button"
+                            onClick={() => nativeCameraInputRef.current?.click()}
+                            className="px-3 py-1.5 bg-white hover:bg-red-100/50 text-red-800 border border-red-200 rounded-lg text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                          >
+                            <Camera className="w-3.5 h-3.5" />
+                            Ouvrir l'appareil photo du téléphone
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
